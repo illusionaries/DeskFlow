@@ -1,0 +1,506 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0B5392662F8529E437ACE448 /* WindowSpaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01B86DB941F9BD98A594C772 /* WindowSpaces.swift */; };
+		0D4CAABDB1CFFB4E26F29CD3 /* MetalRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 746367DFD0C1F6E92CBF5638 /* MetalRenderer.swift */; };
+		11F3266BAF2F38E58C9B65D9 /* CaptureManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AF32F6CD6AF760DC81CBEAF /* CaptureManager.swift */; };
+		208913211E8B317DB305F20C /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = BA39AA393DC23BD0D65D9EBF /* MLX */; };
+		2C3537577D07DBDCAAB77F61 /* FloorShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 62600F215DDE1A378559DFC7 /* FloorShaders.metal */; };
+		2C6D3204F7B34C03087B950C /* SpatialHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48AC6D3A4AFE7B8836272FC0 /* SpatialHUDView.swift */; };
+		2D90B5C203FA1C677A827DC2 /* WindowActivator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6324BA493B9669B1AA62BED6 /* WindowActivator.swift */; };
+		32421F831B614A1C5BB6B31D /* SpatialScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFBD1DC524DD058F383AECCC /* SpatialScene.swift */; };
+		3269F33BC07AFECA9EB7D18A /* SpatialInputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBD5B62C9DB4ED97960AF815 /* SpatialInputView.swift */; };
+		3BEFB95217C420F9FB4E4485 /* DeskFlowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02AF3F2C6A58DE08240A05F0 /* DeskFlowApp.swift */; };
+		4A65D839920765B6377B9C07 /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D147EF5E8E23A11B0C5D9AE /* CameraController.swift */; };
+		4FBA8ED2C0A9AD49F1B6FD07 /* GestureStateMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10064A3E89C8F3D36B1E7547 /* GestureStateMachine.swift */; };
+		64C8C58DDD0B7E89E249E98D /* WindowStreamOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE2F75D5C15464D7B352684E /* WindowStreamOutput.swift */; };
+		8505A1100B34DF6284901F70 /* Raycaster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CF7DDD97D6547BCD826A7B2 /* Raycaster.swift */; };
+		862ADB125CD470E600DC43AF /* HandGestureModel.json in Resources */ = {isa = PBXBuildFile; fileRef = F96A751050074D370D06A76D /* HandGestureModel.json */; };
+		8D3E10CAAB00AFE1AAC54933 /* WindowLabelTexture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4239F502614009784EE6C501 /* WindowLabelTexture.swift */; };
+		9995AF197FC73E12B098CD86 /* WindowShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = E12E480EF320D899F821C8AE /* WindowShaders.metal */; };
+		9F6D6FE0FEC4A2C4DA6DBF76 /* HandGestureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D26A06EFD0C1709CC9942561 /* HandGestureController.swift */; };
+		A9D9C7C3E72DBAA8DA05B99E /* PermissionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34CB3CB50A1BC915D93E4BFC /* PermissionsView.swift */; };
+		B437575834B1DE0C1E09FE5F /* MLXNN in Frameworks */ = {isa = PBXBuildFile; productRef = F75928DEA8AA3A9CC140BC73 /* MLXNN */; };
+		BE212AAC883A3820196DB860 /* PostProcess.metal in Sources */ = {isa = PBXBuildFile; fileRef = B4E03BBF65667FDD78331082 /* PostProcess.metal */; };
+		C2A9867429734649F8E566B8 /* PostProcessPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ED390068E6FBA25EBCC1126 /* PostProcessPipeline.swift */; };
+		DC38BBA7FB52C95F5853BD45 /* SpatialWindowNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB8564EC6CBFA5D34AACCD8 /* SpatialWindowNode.swift */; };
+		DD30EFDD8F310B549FEC04B4 /* LayoutEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 491B63B254DBFC24A9006719 /* LayoutEngine.swift */; };
+		ECF993250152BF2D5D12E60F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8EA8DD30DF1AC19DA96151 /* AppDelegate.swift */; };
+		FA0E79027EBD1BA2FD31B043 /* MLXHandClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 418C92D3A6C8418CFB9F6E14 /* MLXHandClassifier.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		01B86DB941F9BD98A594C772 /* WindowSpaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowSpaces.swift; sourceTree = "<group>"; };
+		02AF3F2C6A58DE08240A05F0 /* DeskFlowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeskFlowApp.swift; sourceTree = "<group>"; };
+		0AF32F6CD6AF760DC81CBEAF /* CaptureManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureManager.swift; sourceTree = "<group>"; };
+		10064A3E89C8F3D36B1E7547 /* GestureStateMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureStateMachine.swift; sourceTree = "<group>"; };
+		34CB3CB50A1BC915D93E4BFC /* PermissionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsView.swift; sourceTree = "<group>"; };
+		418C92D3A6C8418CFB9F6E14 /* MLXHandClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLXHandClassifier.swift; sourceTree = "<group>"; };
+		4239F502614009784EE6C501 /* WindowLabelTexture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowLabelTexture.swift; sourceTree = "<group>"; };
+		48AC6D3A4AFE7B8836272FC0 /* SpatialHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialHUDView.swift; sourceTree = "<group>"; };
+		491B63B254DBFC24A9006719 /* LayoutEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutEngine.swift; sourceTree = "<group>"; };
+		5FB8564EC6CBFA5D34AACCD8 /* SpatialWindowNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialWindowNode.swift; sourceTree = "<group>"; };
+		62600F215DDE1A378559DFC7 /* FloorShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = FloorShaders.metal; sourceTree = "<group>"; };
+		6324BA493B9669B1AA62BED6 /* WindowActivator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowActivator.swift; sourceTree = "<group>"; };
+		746367DFD0C1F6E92CBF5638 /* MetalRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRenderer.swift; sourceTree = "<group>"; };
+		7ED390068E6FBA25EBCC1126 /* PostProcessPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostProcessPipeline.swift; sourceTree = "<group>"; };
+		9CF7DDD97D6547BCD826A7B2 /* Raycaster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Raycaster.swift; sourceTree = "<group>"; };
+		9D147EF5E8E23A11B0C5D9AE /* CameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraController.swift; sourceTree = "<group>"; };
+		AA7F86F4DF250571992397DC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		AE2F75D5C15464D7B352684E /* WindowStreamOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowStreamOutput.swift; sourceTree = "<group>"; };
+		B4E03BBF65667FDD78331082 /* PostProcess.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = PostProcess.metal; sourceTree = "<group>"; };
+		BF8EA8DD30DF1AC19DA96151 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		D26A06EFD0C1709CC9942561 /* HandGestureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandGestureController.swift; sourceTree = "<group>"; };
+		DBD5B62C9DB4ED97960AF815 /* SpatialInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialInputView.swift; sourceTree = "<group>"; };
+		E12E480EF320D899F821C8AE /* WindowShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = WindowShaders.metal; sourceTree = "<group>"; };
+		F8478EA2169056C63908DF8A /* DeskFlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeskFlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F96A751050074D370D06A76D /* HandGestureModel.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = HandGestureModel.json; sourceTree = "<group>"; };
+		FFBD1DC524DD058F383AECCC /* SpatialScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialScene.swift; sourceTree = "<group>"; };
+		FFC33145985DBD72C00F91CD /* Common.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Common.h; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9526E62D0A1381F9683931A3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				208913211E8B317DB305F20C /* MLX in Frameworks */,
+				B437575834B1DE0C1E09FE5F /* MLXNN in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0C7DD20072D49E6A45EC7E52 /* Capture */ = {
+			isa = PBXGroup;
+			children = (
+				0AF32F6CD6AF760DC81CBEAF /* CaptureManager.swift */,
+				01B86DB941F9BD98A594C772 /* WindowSpaces.swift */,
+				AE2F75D5C15464D7B352684E /* WindowStreamOutput.swift */,
+			);
+			path = Capture;
+			sourceTree = "<group>";
+		};
+		2AE916E7AE333258734730CE /* Shaders */ = {
+			isa = PBXGroup;
+			children = (
+				FFC33145985DBD72C00F91CD /* Common.h */,
+				62600F215DDE1A378559DFC7 /* FloorShaders.metal */,
+				B4E03BBF65667FDD78331082 /* PostProcess.metal */,
+				E12E480EF320D899F821C8AE /* WindowShaders.metal */,
+			);
+			path = Shaders;
+			sourceTree = "<group>";
+		};
+		2BF8A3D65473A0AA447C78B3 /* Interaction */ = {
+			isa = PBXGroup;
+			children = (
+				9CF7DDD97D6547BCD826A7B2 /* Raycaster.swift */,
+				6324BA493B9669B1AA62BED6 /* WindowActivator.swift */,
+			);
+			path = Interaction;
+			sourceTree = "<group>";
+		};
+		2FE45B770769DD7882EBEA70 /* Gestures */ = {
+			isa = PBXGroup;
+			children = (
+				10064A3E89C8F3D36B1E7547 /* GestureStateMachine.swift */,
+				D26A06EFD0C1709CC9942561 /* HandGestureController.swift */,
+				F96A751050074D370D06A76D /* HandGestureModel.json */,
+				418C92D3A6C8418CFB9F6E14 /* MLXHandClassifier.swift */,
+			);
+			path = Gestures;
+			sourceTree = "<group>";
+		};
+		49EFD3FA4E348D8058A4211D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F8478EA2169056C63908DF8A /* DeskFlow.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7D8783E589D374DFDFCC4163 = {
+			isa = PBXGroup;
+			children = (
+				FC0CDC4C22ACDE8B36345687 /* DeskFlow */,
+				49EFD3FA4E348D8058A4211D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		91DA286FC009BF54A87FD1B9 /* Rendering */ = {
+			isa = PBXGroup;
+			children = (
+				746367DFD0C1F6E92CBF5638 /* MetalRenderer.swift */,
+				7ED390068E6FBA25EBCC1126 /* PostProcessPipeline.swift */,
+				4239F502614009784EE6C501 /* WindowLabelTexture.swift */,
+				2AE916E7AE333258734730CE /* Shaders */,
+			);
+			path = Rendering;
+			sourceTree = "<group>";
+		};
+		A78B5A5D1A9E77F21CA8BFA6 /* Scene */ = {
+			isa = PBXGroup;
+			children = (
+				9D147EF5E8E23A11B0C5D9AE /* CameraController.swift */,
+				491B63B254DBFC24A9006719 /* LayoutEngine.swift */,
+				FFBD1DC524DD058F383AECCC /* SpatialScene.swift */,
+				5FB8564EC6CBFA5D34AACCD8 /* SpatialWindowNode.swift */,
+			);
+			path = Scene;
+			sourceTree = "<group>";
+		};
+		F1675432C715E9962CE86FE2 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				34CB3CB50A1BC915D93E4BFC /* PermissionsView.swift */,
+				48AC6D3A4AFE7B8836272FC0 /* SpatialHUDView.swift */,
+				DBD5B62C9DB4ED97960AF815 /* SpatialInputView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		FC0CDC4C22ACDE8B36345687 /* DeskFlow */ = {
+			isa = PBXGroup;
+			children = (
+				BF8EA8DD30DF1AC19DA96151 /* AppDelegate.swift */,
+				02AF3F2C6A58DE08240A05F0 /* DeskFlowApp.swift */,
+				AA7F86F4DF250571992397DC /* Info.plist */,
+				0C7DD20072D49E6A45EC7E52 /* Capture */,
+				2FE45B770769DD7882EBEA70 /* Gestures */,
+				2BF8A3D65473A0AA447C78B3 /* Interaction */,
+				91DA286FC009BF54A87FD1B9 /* Rendering */,
+				A78B5A5D1A9E77F21CA8BFA6 /* Scene */,
+				F1675432C715E9962CE86FE2 /* UI */,
+			);
+			path = DeskFlow;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A62C091C023D3FB6C7CA5F13 /* DeskFlow */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D4446FA2B1B17D84FC3C91CB /* Build configuration list for PBXNativeTarget "DeskFlow" */;
+			buildPhases = (
+				8DC75AC4D393EC141DE7E25F /* Sources */,
+				19FBC3118DB8505FCECA09C5 /* Resources */,
+				9526E62D0A1381F9683931A3 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DeskFlow;
+			packageProductDependencies = (
+				BA39AA393DC23BD0D65D9EBF /* MLX */,
+				F75928DEA8AA3A9CC140BC73 /* MLXNN */,
+			);
+			productName = DeskFlow;
+			productReference = F8478EA2169056C63908DF8A /* DeskFlow.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3D1A163C66720342B394EBDE /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					A62C091C023D3FB6C7CA5F13 = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 84743ED43EEE7080FCC9E49A /* Build configuration list for PBXProject "DeskFlow" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7D8783E589D374DFDFCC4163;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				3DB07475B0497AA49FE1210C /* XCRemoteSwiftPackageReference "mlx-swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 49EFD3FA4E348D8058A4211D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A62C091C023D3FB6C7CA5F13 /* DeskFlow */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		19FBC3118DB8505FCECA09C5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				862ADB125CD470E600DC43AF /* HandGestureModel.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8DC75AC4D393EC141DE7E25F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ECF993250152BF2D5D12E60F /* AppDelegate.swift in Sources */,
+				4A65D839920765B6377B9C07 /* CameraController.swift in Sources */,
+				11F3266BAF2F38E58C9B65D9 /* CaptureManager.swift in Sources */,
+				3BEFB95217C420F9FB4E4485 /* DeskFlowApp.swift in Sources */,
+				2C3537577D07DBDCAAB77F61 /* FloorShaders.metal in Sources */,
+				4FBA8ED2C0A9AD49F1B6FD07 /* GestureStateMachine.swift in Sources */,
+				9F6D6FE0FEC4A2C4DA6DBF76 /* HandGestureController.swift in Sources */,
+				DD30EFDD8F310B549FEC04B4 /* LayoutEngine.swift in Sources */,
+				FA0E79027EBD1BA2FD31B043 /* MLXHandClassifier.swift in Sources */,
+				0D4CAABDB1CFFB4E26F29CD3 /* MetalRenderer.swift in Sources */,
+				A9D9C7C3E72DBAA8DA05B99E /* PermissionsView.swift in Sources */,
+				BE212AAC883A3820196DB860 /* PostProcess.metal in Sources */,
+				C2A9867429734649F8E566B8 /* PostProcessPipeline.swift in Sources */,
+				8505A1100B34DF6284901F70 /* Raycaster.swift in Sources */,
+				2C6D3204F7B34C03087B950C /* SpatialHUDView.swift in Sources */,
+				3269F33BC07AFECA9EB7D18A /* SpatialInputView.swift in Sources */,
+				32421F831B614A1C5BB6B31D /* SpatialScene.swift in Sources */,
+				DC38BBA7FB52C95F5853BD45 /* SpatialWindowNode.swift in Sources */,
+				2D90B5C203FA1C677A827DC2 /* WindowActivator.swift in Sources */,
+				8D3E10CAAB00AFE1AAC54933 /* WindowLabelTexture.swift in Sources */,
+				9995AF197FC73E12B098CD86 /* WindowShaders.metal in Sources */,
+				0B5392662F8529E437ACE448 /* WindowSpaces.swift in Sources */,
+				64C8C58DDD0B7E89E249E98D /* WindowStreamOutput.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1DA9DEB2352D5CD14EF3A675 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.10;
+			};
+			name = Debug;
+		};
+		2BE946B1D7F0E68E2CDE4E64 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DeskFlow/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.deskflow.DeskFlow;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		685C45497B64E70C8D60200E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DeskFlow/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.deskflow.DeskFlow;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		94C5936EFB53DB5E1E4E980E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.10;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		84743ED43EEE7080FCC9E49A /* Build configuration list for PBXProject "DeskFlow" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1DA9DEB2352D5CD14EF3A675 /* Debug */,
+				94C5936EFB53DB5E1E4E980E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D4446FA2B1B17D84FC3C91CB /* Build configuration list for PBXNativeTarget "DeskFlow" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2BE946B1D7F0E68E2CDE4E64 /* Debug */,
+				685C45497B64E70C8D60200E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		3DB07475B0497AA49FE1210C /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.32.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BA39AA393DC23BD0D65D9EBF /* MLX */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3DB07475B0497AA49FE1210C /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLX;
+		};
+		F75928DEA8AA3A9CC140BC73 /* MLXNN */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3DB07475B0497AA49FE1210C /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLXNN;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 3D1A163C66720342B394EBDE /* Project object */;
+}

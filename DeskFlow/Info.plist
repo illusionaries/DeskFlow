@@ -23,7 +23,7 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSCameraUsageDescription</key>
-    <string>SpatialDesk uses your camera to recognize raised-hand and swipe gestures locally. Video is never recorded or uploaded.</string>
+    <string>DeskFlow uses your camera to recognize raised-hand and swipe gestures locally. Video is never recorded or uploaded.</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
 </dict>

@@ -324,6 +324,6 @@ enum RendererError: LocalizedError {
     case metalUnavailable
 
     var errorDescription: String? {
-        "SpatialDesk requires a Mac with Metal support."
+        "DeskFlow requires a Mac with Metal support."
     }
 }

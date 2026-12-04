@@ -79,6 +79,6 @@ final class MLXHandClassifier {
         guard raised.raisedPalm > 0.8, fist.fist > 0.8 else {
             throw ClassifierError.validationFailed
         }
-        NSLog("SpatialDesk hand classifier validated on \(Device.gpu)")
+        NSLog("DeskFlow hand classifier validated on \(Device.gpu)")
     }
 }

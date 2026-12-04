@@ -5,7 +5,7 @@ struct PermissionsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Label("SpatialDesk", systemImage: "square.stack.3d.up.fill")
+            Label("DeskFlow", systemImage: "square.stack.3d.up.fill")
                 .font(.title2.weight(.semibold))
             Text("Arrange live windows in Cover Flow. Use the menu, a shortcut, or a raised-hand gesture to enter.")
                 .foregroundStyle(.secondary)

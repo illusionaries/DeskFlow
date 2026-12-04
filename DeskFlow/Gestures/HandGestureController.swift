@@ -43,7 +43,7 @@ private final class CameraGestureEngine: NSObject, AVCaptureVideoDataOutputSampl
     var onStatus: ((String) -> Void)?
 
     private let session = AVCaptureSession()
-    private let sessionQueue = DispatchQueue(label: "com.spatialdesk.gestures.camera", qos: .userInteractive)
+    private let sessionQueue = DispatchQueue(label: "com.deskflow.gestures.camera", qos: .userInteractive)
     private let videoOutput = AVCaptureVideoDataOutput()
     private var classifier: MLXHandClassifier?
     private var stateMachine = GestureStateMachine()
@@ -72,7 +72,7 @@ private final class CameraGestureEngine: NSObject, AVCaptureVideoDataOutputSampl
                 session.startRunning()
                 publishStatus("Searching for a hand · MLX GPU")
             } catch {
-                NSLog("SpatialDesk gesture capture failed: \(error.localizedDescription)")
+                NSLog("DeskFlow gesture capture failed: \(error.localizedDescription)")
                 publishStatus("Gesture camera unavailable")
             }
         }
@@ -126,7 +126,7 @@ private final class CameraGestureEngine: NSObject, AVCaptureVideoDataOutputSampl
                 }
             } catch {
                 if now - lastErrorTime > 2 {
-                    NSLog("SpatialDesk hand recognition failed: \(error.localizedDescription)")
+                    NSLog("DeskFlow hand recognition failed: \(error.localizedDescription)")
                     publishStatus("Hand recognition paused")
                     lastErrorTime = now
                 }

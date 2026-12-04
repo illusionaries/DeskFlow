@@ -10,7 +10,7 @@ final class CaptureManager {
     private let device: MTLDevice
     private let scene: SpatialScene
     private var streams: [CGWindowID: (stream: SCStream, output: WindowStreamOutput)] = [:]
-    private let captureQueue = DispatchQueue(label: "com.spatialdesk.capture", qos: .userInteractive)
+    private let captureQueue = DispatchQueue(label: "com.deskflow.capture", qos: .userInteractive)
     private let activeStreamLimit = 16
     private var isRefreshing = false
 
@@ -68,7 +68,7 @@ final class CaptureManager {
                 await captureSnapshot(for: window)
             }
         } catch {
-            NSLog("SpatialDesk capture refresh failed: \(error.localizedDescription)")
+            NSLog("DeskFlow capture refresh failed: \(error.localizedDescription)")
         }
     }
 
@@ -87,7 +87,7 @@ final class CaptureManager {
                 self?.scene.node(with: id)?.texture = texture
             }
         }, onError: { error in
-            NSLog("SpatialDesk window stream stopped: \(error.localizedDescription)")
+            NSLog("DeskFlow window stream stopped: \(error.localizedDescription)")
         })
         let stream = SCStream(filter: filter, configuration: configuration, delegate: output)
         do {
@@ -97,14 +97,14 @@ final class CaptureManager {
                 do {
                     try await stream.startCapture()
                 } catch {
-                    NSLog("SpatialDesk stream start failed: \(error.localizedDescription)")
+                    NSLog("DeskFlow stream start failed: \(error.localizedDescription)")
                     if streams[id]?.stream === stream {
                         stopStream(id: id)
                     }
                 }
             }
         } catch {
-            NSLog("SpatialDesk could not attach stream output: \(error.localizedDescription)")
+            NSLog("DeskFlow could not attach stream output: \(error.localizedDescription)")
         }
     }
 
@@ -143,7 +143,7 @@ final class CaptureManager {
             ])
             scene.node(with: window.windowID)?.texture = texture
         } catch {
-            NSLog("SpatialDesk snapshot failed: \(error.localizedDescription)")
+            NSLog("DeskFlow snapshot failed: \(error.localizedDescription)")
         }
     }
 }

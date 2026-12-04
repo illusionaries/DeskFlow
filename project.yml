@@ -1,10 +1,10 @@
-name: SpatialDesk
+name: DeskFlow
 packages:
   MLXSwift:
     url: https://github.com/ml-explore/mlx-swift
     from: 0.32.3
 options:
-  bundleIdPrefix: com.spatialdesk
+  bundleIdPrefix: com.deskflow
   deploymentTarget:
     macOS: "14.0"
   createIntermediateGroups: true
@@ -17,12 +17,12 @@ settings:
     PROVISIONING_PROFILE_SPECIFIER: ""
     DEAD_CODE_STRIPPING: YES
 targets:
-  SpatialDesk:
+  DeskFlow:
     type: application
     platform: macOS
     deploymentTarget: "14.0"
     sources:
-      - path: SpatialDesk
+      - path: DeskFlow
     dependencies:
       - package: MLXSwift
         product: MLX
@@ -30,8 +30,8 @@ targets:
         product: MLXNN
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.spatialdesk.SpatialDesk
-        INFOPLIST_FILE: SpatialDesk/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.deskflow.DeskFlow
+        INFOPLIST_FILE: DeskFlow/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         ENABLE_APP_SANDBOX: NO
         SWIFT_EMIT_LOC_STRINGS: YES

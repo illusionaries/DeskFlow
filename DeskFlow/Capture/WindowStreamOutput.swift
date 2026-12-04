@@ -28,7 +28,7 @@ final class WindowStreamOutput: NSObject, SCStreamOutput, SCStreamDelegate {
         descriptor.usage = .shaderRead
         descriptor.storageMode = .shared
         guard let texture = device.makeTexture(descriptor: descriptor, iosurface: surface.takeUnretainedValue(), plane: 0) else { return }
-        texture.label = "SpatialDesk live window"
+        texture.label = "DeskFlow live window"
         onTexture(texture)
     }
 

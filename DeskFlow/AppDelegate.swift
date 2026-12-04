@@ -169,7 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
                 backing: .buffered,
                 defer: false
             )
-            window.title = "SpatialDesk Permissions"
+            window.title = "DeskFlow Permissions"
             window.isReleasedWhenClosed = false
             window.contentView = NSHostingView(rootView: PermissionsView().environmentObject(self))
             window.center()
@@ -393,16 +393,16 @@ private final class GlobalHotKey {
             &eventHandler
         )
         if handlerStatus != noErr {
-            NSLog("SpatialDesk hotkey handler registration failed: \(handlerStatus)")
+            NSLog("DeskFlow hotkey handler registration failed: \(handlerStatus)")
         }
         let primaryStatus = register(modifiers: UInt32(optionKey), id: 1)
         let fallbackStatus = register(modifiers: UInt32(optionKey | controlKey), id: 2)
         if primaryStatus != noErr {
             displayShortcut = "Control–Option–Space"
-            NSLog("SpatialDesk Option-Space registration failed: \(primaryStatus)")
+            NSLog("DeskFlow Option-Space registration failed: \(primaryStatus)")
         }
         if fallbackStatus != noErr {
-            NSLog("SpatialDesk Control-Option-Space registration failed: \(fallbackStatus)")
+            NSLog("DeskFlow Control-Option-Space registration failed: \(fallbackStatus)")
         }
         installEventMonitors()
     }
@@ -433,7 +433,7 @@ private final class GlobalHotKey {
 
     private func handle(source: String) {
         DispatchQueue.main.async { [self] in
-            NSLog("SpatialDesk hotkey received via \(source)")
+            NSLog("DeskFlow hotkey received via \(source)")
             handler()
         }
     }
