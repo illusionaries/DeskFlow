@@ -74,13 +74,15 @@ final class SpatialWindowNode: Identifiable {
 
     func update(deltaTime: Float) {
         let dt = min(max(deltaTime, 0), 1.0 / 20.0)
-        let omega: Float = 14
+        let positionOmega: Float = 14
+        let rotationOmega: Float = 30
         let displacement = position - targetPosition
-        let temporary = (positionVelocity + displacement * omega) * dt
-        let decay = exp(-omega * dt)
-        position = targetPosition + (displacement + temporary) * decay
-        positionVelocity = (positionVelocity - temporary * omega) * decay
-        let rotationProgress = 1 - (1 + omega * dt) * decay
+        let temporary = (positionVelocity + displacement * positionOmega) * dt
+        let positionDecay = exp(-positionOmega * dt)
+        position = targetPosition + (displacement + temporary) * positionDecay
+        positionVelocity = (positionVelocity - temporary * positionOmega) * positionDecay
+        let rotationDecay = exp(-rotationOmega * dt)
+        let rotationProgress = 1 - (1 + rotationOmega * dt) * rotationDecay
         quaternion = simd_normalize(simd_slerp(quaternion, targetQuaternion, rotationProgress))
         scale += (targetScale - scale) * rotationProgress
         width += (targetWidth - width) * rotationProgress

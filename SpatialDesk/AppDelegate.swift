@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private var permissionRefreshTimer: Timer?
     private var transitionIdentifier = 0
     private var lastCoverFlowScroll = CFTimeInterval(0)
+    private var lastHotKeyActivation = CFTimeInterval(0)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -44,7 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             captureManager = CaptureManager(device: device, scene: scene)
             setupOverlay(device: device, renderer: renderer)
             let hotKey = GlobalHotKey { [weak self] in
-                self?.toggleSpatialMode()
+                self?.handleHotKey()
             }
             self.hotKey = hotKey
             hotKeyDisplay = hotKey.displayShortcut
@@ -244,6 +245,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         return Raycaster.hitTest(ray: ray, nodes: scene.nodes)
     }
 
+    private func handleHotKey() {
+        let now = CACurrentMediaTime()
+        guard now - lastHotKeyActivation > 0.35 else { return }
+        lastHotKeyActivation = now
+        toggleSpatialMode()
+    }
+
     private func startTimers() {
         captureRefreshTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
@@ -268,6 +276,7 @@ private final class GlobalHotKey {
     private let handler: () -> Void
     private var hotKeyReferences: [EventHotKeyRef] = []
     private var eventHandler: EventHandlerRef?
+    private var eventMonitors: [Any] = []
     private(set) var displayShortcut = "Option–Space"
 
     init(handler: @escaping () -> Void) {
@@ -281,9 +290,7 @@ private final class GlobalHotKey {
             { _, _, userData in
                 guard let userData else { return OSStatus(noErr) }
                 let hotKey = Unmanaged<GlobalHotKey>.fromOpaque(userData).takeUnretainedValue()
-                DispatchQueue.main.async {
-                    hotKey.handler()
-                }
+                hotKey.handle(source: "Carbon")
                 return OSStatus(noErr)
             },
             1,
@@ -303,13 +310,44 @@ private final class GlobalHotKey {
         if fallbackStatus != noErr {
             NSLog("SpatialDesk Control-Option-Space registration failed: \(fallbackStatus)")
         }
+        installEventMonitors()
     }
 
     deinit {
         hotKeyReferences.forEach { UnregisterEventHotKey($0) }
+        eventMonitors.forEach(NSEvent.removeMonitor)
         if let eventHandler {
             RemoveEventHandler(eventHandler)
         }
+    }
+
+    private func installEventMonitors() {
+        if let monitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
+            guard let self, Self.matchesHotKey(event) else { return }
+            self.handle(source: "NSEvent global")
+        }) {
+            eventMonitors.append(monitor)
+        }
+        if let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
+            guard let self, Self.matchesHotKey(event) else { return event }
+            self.handle(source: "NSEvent local")
+            return nil
+        }) {
+            eventMonitors.append(monitor)
+        }
+    }
+
+    private func handle(source: String) {
+        DispatchQueue.main.async { [self] in
+            NSLog("SpatialDesk hotkey received via \(source)")
+            handler()
+        }
+    }
+
+    private static func matchesHotKey(_ event: NSEvent) -> Bool {
+        guard event.keyCode == 49, !event.isARepeat else { return false }
+        let modifiers = event.modifierFlags.intersection([.option, .control, .command, .shift])
+        return modifiers == [.option] || modifiers == [.option, .control]
     }
 
     private func register(modifiers: UInt32, id: UInt32) -> OSStatus {
