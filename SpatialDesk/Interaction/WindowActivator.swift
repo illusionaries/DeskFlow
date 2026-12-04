@@ -16,23 +16,12 @@ enum WindowActivator {
         AXUIElementPerformAction(axWindow, kAXRaiseAction as CFString)
     }
 
-    static func windowExists(title: String, processID: pid_t, frame: CGRect) -> Bool {
-        guard AXIsProcessTrusted() else { return false }
-        let node = SpatialWindowNode(descriptor: WindowDescriptor(
-            id: 0,
-            title: title,
-            processID: processID,
-            frame: frame
-        ))
-        return bestMatch(for: node, requireScore: true) != nil
-    }
-
-    private static func bestMatch(for node: SpatialWindowNode, requireScore: Bool = false) -> AXUIElement? {
+    private static func bestMatch(for node: SpatialWindowNode) -> AXUIElement? {
         let application = AXUIElementCreateApplication(node.processID)
         var value: CFTypeRef?
         guard AXUIElementCopyAttributeValue(application, kAXWindowsAttribute as CFString, &value) == .success,
               let windows = value as? [AXUIElement], !windows.isEmpty else { return nil }
-        if windows.count == 1, !requireScore {
+        if windows.count == 1 {
             return windows[0]
         }
         return windows.max { lhs, rhs in

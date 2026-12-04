@@ -62,7 +62,7 @@ SpatialDesk requires **Screen Recording** permission so ScreenCaptureKit can cap
 
 **Camera** permission is requested separately when hand gestures are enabled. It is optional: denying it disables gesture control without preventing keyboard, mouse, or menu-bar operation. Camera access can be revoked or the feature switched off in the SpatialDesk menu at any time.
 
-The onboarding window reports permission states and opens the relevant system prompts. SpatialDesk requires both **Screen Recording** and **Accessibility** before entering Cover Flow. Accessibility is used to filter stale windows and to raise and focus the selected window across Spaces, never to inject input events. Camera permission remains optional.
+The onboarding window reports permission states and opens the relevant system prompts. SpatialDesk requires both **Screen Recording** and **Accessibility** before entering Cover Flow. Accessibility is used to raise and focus the selected window across Spaces, never to inject input events. Camera permission remains optional.
 
 ## Controls
 
@@ -125,7 +125,7 @@ Both training and application inference use MLX's GPU backend. The application v
 ## Current Limitations
 
 - The overlay currently uses the main display.
-- Visible windows, display-sized full-screen windows, and previously verified windows on other Spaces are included. Hidden applications, minimized windows on every Space, and closed-window remnants are excluded using WindowServer state tags, read-only Space membership, Accessibility matching, and persistent visibility history.
+- Cover Flow lists titled application windows that WindowServer reports as ordered on any desktop or full-screen Space. Hidden and minimized windows are filtered. If the private WindowServer query is unavailable, Cover Flow is limited to on-screen windows.
 - At most 16 windows have concurrent live streams, including ordinary and full-screen windows on other Spaces. Off-screen windows without a live stream use static snapshots that refresh periodically, so their content may not be as current as live windows.
 - Applications or windows excluded by macOS privacy and capture policies cannot be displayed.
 - Gesture control tracks one hand and requires a supported camera, adequate lighting, and clearly visible hand landmarks.
