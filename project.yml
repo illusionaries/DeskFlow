@@ -1,0 +1,28 @@
+name: SpatialDesk
+options:
+  bundleIdPrefix: com.spatialdesk
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    ENABLE_APP_SANDBOX: NO
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    PROVISIONING_PROFILE_SPECIFIER: ""
+    DEAD_CODE_STRIPPING: YES
+targets:
+  SpatialDesk:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: SpatialDesk
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.spatialdesk.SpatialDesk
+        INFOPLIST_FILE: SpatialDesk/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_APP_SANDBOX: NO
+        SWIFT_EMIT_LOC_STRINGS: YES
