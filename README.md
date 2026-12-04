@@ -38,8 +38,17 @@ xcodebuild \
   -scheme SpatialDesk \
   -configuration Debug \
   -destination 'platform=macOS' \
+  -derivedDataPath .build/DerivedData \
   build
 ```
+
+The app is written to `.build/DerivedData/Build/Products/Debug/SpatialDesk.app`. Launch it with:
+
+```sh
+open .build/DerivedData/Build/Products/Debug/SpatialDesk.app
+```
+
+For a Release build, change `Debug` to `Release` in both the command and artifact path.
 
 If the project configuration changes, regenerate the project with:
 
