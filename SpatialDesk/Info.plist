@@ -24,7 +24,5 @@
     <true/>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
-    <key>NSAccessibilityUsageDescription</key>
-    <string>SpatialDesk uses Accessibility to send input to windows in the spatial workspace.</string>
 </dict>
 </plist>

@@ -1,6 +1,6 @@
 # SpatialDesk
 
-SpatialDesk is a native macOS spatial desktop compositor. It captures live application windows with ScreenCaptureKit, renders them as textured 3D surfaces with Metal, and maps mouse and keyboard input back to the original windows.
+SpatialDesk is a native macOS Cover Flow application switcher. It captures live application windows with ScreenCaptureKit and renders them as angled 3D surfaces with Metal. Selecting a window activates its application and returns to the normal desktop.
 
 The app runs as a non-sandboxed menu-bar application and is optimized for Apple Silicon.
 
@@ -58,42 +58,39 @@ xcodegen generate
 
 ## Permissions
 
-SpatialDesk requires two macOS privacy permissions:
+SpatialDesk requires **Screen Recording** permission so ScreenCaptureKit can capture application window contents.
 
-- **Screen Recording** allows ScreenCaptureKit to capture application window contents.
-- **Accessibility** allows the app to raise target windows and forward mouse, scroll, and keyboard events.
-
-The onboarding window reports both permission states and links to the relevant system prompts. SpatialDesk does not enter the spatial workspace until both permissions are granted.
+The onboarding window reports the permission state and opens the relevant system prompt. SpatialDesk does not enter the spatial workspace until permission is granted. Accessibility access and synthetic input events are not used.
 
 ## Controls
 
 | Input | Action |
 | --- | --- |
-| `Option–Space` | Enter or leave the spatial desktop |
-| `Escape` | Leave the spatial desktop |
+| `Option–Space` | Enter or leave Cover Flow |
+| `Control–Option–Space` | Alternative global shortcut |
+| `Escape` | Leave Cover Flow |
+| Scroll | Browse windows |
+| `Left` / `Right` | Browse windows |
+| Left-click a window or `Return` | Activate its application and return to the desktop |
 | Right-click drag | Orbit the camera |
 | `Option` + left-click drag | Orbit the camera |
 | Middle-click drag | Pan the camera |
 | `Shift–Option` + left-click drag | Pan the camera |
 | `Option` + scroll | Dolly zoom |
 | Pinch | Dolly zoom |
-| Double-click a window | Fly to a head-on, readable view |
-| Left-click a window | Forward the click to its original application |
-| Scroll over a window | Forward scrolling to its original application |
-| Type after selecting a window | Forward keyboard input to its owning process |
 
-The bottom HUD switches layouts and toggles floor reflections, bloom, and interaction passthrough.
+If another application has already registered `Option–Space`, SpatialDesk reports `Control–Option–Space` as the available shortcut. The bottom HUD toggles floor reflections and bloom.
 
 ## Architecture
 
 - `SpatialDesk/Capture/` — window discovery, per-window `SCStream` management, snapshot fallback, and direct `IOSurface` texture binding.
 - `SpatialDesk/Scene/` — spatial window nodes, spring-damped transitions, layout calculations, and camera state.
 - `SpatialDesk/Rendering/` — the multi-pass Metal renderer, planar reflections, post-processing, and shaders.
-- `SpatialDesk/Interaction/` — mouse unprojection, ray-quad intersection, Quartz coordinate mapping, accessibility window raising, and tagged `CGEvent` injection.
+- `SpatialDesk/Interaction/` — mouse unprojection and ray-quad intersection for window selection.
 - `SpatialDesk/UI/` — permission onboarding, the spatial HUD, and overlay input handling.
-- `SpatialDesk/AppDelegate.swift` — overlay lifecycle, global hotkey, permission state, and subsystem coordination.
+- `SpatialDesk/AppDelegate.swift` — overlay lifecycle, application switching, global hotkey, permission state, and subsystem coordination.
 
-The renderer uses an HDR scene pass, a mirrored window reflection pass, a three-step Kawase bloom chain, and ACES tone mapping. Window textures are swapped under a lock so capture callbacks do not block rendering.
+The renderer uses an HDR scene pass, a mirrored window reflection pass, and a three-step Kawase bloom chain. The final composite uses the exact linear-to-sRGB transfer curve without applying filmic tone mapping to captured SDR window content. Window textures are swapped under a lock so capture callbacks do not block rendering.
 
 ## Current Limitations
 
@@ -104,4 +101,4 @@ The renderer uses an HDR scene pass, a mirrored window reflection pass, a three-
 
 ## Privacy
 
-SpatialDesk processes captured window contents and input events locally. The project does not include analytics, telemetry, or network upload code. Screen Recording and Accessibility permissions remain under the user's control in System Settings.
+SpatialDesk processes captured window contents locally. The project does not include analytics, telemetry, network upload code, or synthetic input injection. Screen Recording permission remains under the user's control in System Settings.

@@ -11,7 +11,6 @@
 		2764291E183D60EB6910E6E3 /* PostProcess.metal in Sources */ = {isa = PBXBuildFile; fileRef = EBBED50280EF0C49CEBAF799 /* PostProcess.metal */; };
 		31044732446F29A923E9B9E0 /* FloorShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = D52C8FD0ABA203101A11ECF7 /* FloorShaders.metal */; };
 		38E8D8DFBBC8716C1516593C /* LayoutEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3669A939CA95DAF7FD1577 /* LayoutEngine.swift */; };
-		392A90E34D2FFE120C761520 /* EventPassthrough.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95D6DFC7E16E85A15DDC1327 /* EventPassthrough.swift */; };
 		49EE62F2701CC281AEC72BAC /* PostProcessPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3580082635F7EB871D19DE9C /* PostProcessPipeline.swift */; };
 		5426338819D3B071EC386D32 /* SpatialScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E521FEB4078EDAEE0827A71 /* SpatialScene.swift */; };
 		68F25BBF5284BE4FDBDC54BC /* CaptureManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD297FD3D3EBCFEA395B0A45 /* CaptureManager.swift */; };
@@ -39,7 +38,6 @@
 		6F9529AD4C427F42DD9BD5A2 /* Common.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Common.h; sourceTree = "<group>"; };
 		70E75034E5C80A2540A7A3AC /* PermissionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsView.swift; sourceTree = "<group>"; };
 		87960FEC4AAC87207B559D59 /* CameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraController.swift; sourceTree = "<group>"; };
-		95D6DFC7E16E85A15DDC1327 /* EventPassthrough.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventPassthrough.swift; sourceTree = "<group>"; };
 		9B83EEAE4EEC0B4A26394703 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A6F19CB648281D176F7BCF9E /* SpatialDesk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpatialDesk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CD297FD3D3EBCFEA395B0A45 /* CaptureManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureManager.swift; sourceTree = "<group>"; };
@@ -63,7 +61,6 @@
 		1001B12182FC55D4EA2D71F9 /* Interaction */ = {
 			isa = PBXGroup;
 			children = (
-				95D6DFC7E16E85A15DDC1327 /* EventPassthrough.swift */,
 				0EE6791B12886ECFD44A4FC5 /* Raycaster.swift */,
 			);
 			path = Interaction;
@@ -204,7 +201,6 @@
 				D6B306A274929C40B269D695 /* AppDelegate.swift in Sources */,
 				A15EDC4EA1087699B69D4FBC /* CameraController.swift in Sources */,
 				68F25BBF5284BE4FDBDC54BC /* CaptureManager.swift in Sources */,
-				392A90E34D2FFE120C761520 /* EventPassthrough.swift in Sources */,
 				31044732446F29A923E9B9E0 /* FloorShaders.metal in Sources */,
 				38E8D8DFBBC8716C1516593C /* LayoutEngine.swift in Sources */,
 				B16865699420480D5D24A8BD /* MetalRenderer.swift in Sources */,

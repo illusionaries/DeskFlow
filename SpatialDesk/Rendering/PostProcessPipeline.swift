@@ -57,8 +57,8 @@ final class PostProcessPipeline {
                        sources: [bloomA], parameters: SIMD4<Float>(3, 0, 0, 0), label: "Kawase blur 3")
         }
         encodePass(commandBuffer: commandBuffer, target: output, pipeline: compositePipeline,
-                   sources: [scene, bloomB], parameters: SIMD4<Float>(0, 0, bloomEnabled ? 1 : 0, 1.05),
-                   label: "ACES composite")
+                   sources: [scene, bloomB], parameters: SIMD4<Float>(0, 0, bloomEnabled ? 1 : 0, 1),
+                   label: "sRGB composite")
     }
 
     private func encodePass(commandBuffer: MTLCommandBuffer,

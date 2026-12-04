@@ -3,13 +3,13 @@ import MetalKit
 
 final class SpatialInputView: MTKView {
     var onHover: ((CGPoint?) -> Void)?
-    var onLeftDown: ((CGPoint, Int) -> Void)?
-    var onLeftUp: ((CGPoint, Int) -> Void)?
+    var onLeftDown: ((CGPoint) -> Void)?
     var onOrbit: ((Float, Float) -> Void)?
     var onPan: ((Float, Float) -> Void)?
     var onZoom: ((Float) -> Void)?
-    var onScroll: ((CGPoint, NSEvent) -> Void)?
-    var onKey: ((NSEvent, Bool) -> Void)?
+    var onCycle: ((Float) -> Void)?
+    var onMoveSelection: ((Int) -> Void)?
+    var onActivateSelection: (() -> Void)?
     var onEscape: (() -> Void)?
     private var trackingAreaRef: NSTrackingArea?
 
@@ -44,11 +44,7 @@ final class SpatialInputView: MTKView {
 
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
-        onLeftDown?(location(for: event), event.clickCount)
-    }
-
-    override func mouseUp(with event: NSEvent) {
-        onLeftUp?(location(for: event), event.clickCount)
+        onLeftDown?(location(for: event))
     }
 
     override func mouseDragged(with event: NSEvent) {
@@ -74,7 +70,9 @@ final class SpatialInputView: MTKView {
         if event.modifierFlags.contains(.option) {
             onZoom?(Float(event.scrollingDeltaY) * 0.15)
         } else {
-            onScroll?(location(for: event), event)
+            let horizontal = event.scrollingDeltaX
+            let vertical = event.scrollingDeltaY
+            onCycle?(Float(abs(horizontal) > abs(vertical) ? horizontal : vertical))
         }
     }
 
@@ -83,15 +81,18 @@ final class SpatialInputView: MTKView {
     }
 
     override func keyDown(with event: NSEvent) {
-        if event.keyCode == 53 {
+        switch event.keyCode {
+        case 53:
             onEscape?()
-        } else {
-            onKey?(event, true)
+        case 123:
+            onMoveSelection?(-1)
+        case 124:
+            onMoveSelection?(1)
+        case 36, 76:
+            onActivateSelection?()
+        default:
+            super.keyDown(with: event)
         }
-    }
-
-    override func keyUp(with event: NSEvent) {
-        onKey?(event, false)
     }
 
     private func location(for event: NSEvent) -> CGPoint {

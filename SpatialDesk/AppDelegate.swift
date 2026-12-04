@@ -1,36 +1,28 @@
 import AppKit
-import ApplicationServices
 import Carbon
 import Combine
 import Metal
 import MetalKit
+import QuartzCore
 import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     @Published private(set) var screenRecordingGranted = false
-    @Published private(set) var accessibilityGranted = false
     @Published private(set) var isSpatialActive = false
-    @Published var layout = LayoutKind.curvedArc {
-        didSet {
-            scene.layout = layout
-            scene.applyLayout()
-        }
-    }
+    @Published private(set) var hotKeyDisplay = "Option–Space"
     @Published var reflectionsEnabled = true {
         didSet { renderer?.reflectionsEnabled = reflectionsEnabled }
     }
     @Published var bloomEnabled = true {
         didSet { renderer?.bloomEnabled = bloomEnabled }
     }
-    @Published var interactionEnabled = true
 
     var permissionsGranted: Bool {
-        screenRecordingGranted && accessibilityGranted
+        screenRecordingGranted
     }
 
     private let scene = SpatialScene()
-    private let passthrough = EventPassthrough()
     private var renderer: MetalRenderer?
     private var captureManager: CaptureManager?
     private var overlayWindow: NSWindow?
@@ -40,7 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private var captureRefreshTimer: Timer?
     private var permissionRefreshTimer: Timer?
     private var transitionIdentifier = 0
-    private var lastMouseHit: RayHit?
+    private var lastCoverFlowScroll = CFTimeInterval(0)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -51,9 +43,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             self.renderer = renderer
             captureManager = CaptureManager(device: device, scene: scene)
             setupOverlay(device: device, renderer: renderer)
-            hotKey = GlobalHotKey { [weak self] in
+            let hotKey = GlobalHotKey { [weak self] in
                 self?.toggleSpatialMode()
             }
+            self.hotKey = hotKey
+            hotKeyDisplay = hotKey.displayShortcut
             startTimers()
         } catch {
             let alert = NSAlert(error: error)
@@ -86,7 +80,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
     func refreshPermissions() {
         screenRecordingGranted = CGPreflightScreenCaptureAccess()
-        accessibilityGranted = AXIsProcessTrusted()
     }
 
     func requestScreenRecording() {
@@ -99,12 +92,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         }
     }
 
-    func requestAccessibility() {
-        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(options)
-        refreshPermissions()
-    }
-
     func showPermissions() {
         if let permissionsWindow {
             permissionsWindow.makeKeyAndOrderFront(nil)
@@ -112,7 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             return
         }
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: 470),
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 320),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -130,8 +117,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         guard let overlayWindow, let inputView else { return }
         transitionIdentifier += 1
         isSpatialActive = true
-        lastMouseHit = nil
-        passthrough.clearFocus()
         renderer?.camera.reset()
         let screenFrame = NSScreen.main?.frame ?? overlayWindow.frame
         scene.activate(screenFrame: screenFrame)
@@ -151,9 +136,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         transitionIdentifier += 1
         let identifier = transitionIdentifier
         isSpatialActive = false
-        lastMouseHit = nil
         scene.deactivate()
-        passthrough.clearFocus()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.48) { [weak self] in
             guard let self, self.transitionIdentifier == identifier, !self.isSpatialActive else { return }
             self.captureManager?.stop()
@@ -161,6 +144,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             self.overlayWindow?.ignoresMouseEvents = true
             self.overlayWindow?.orderOut(nil)
         }
+    }
+
+    private func switchToWindow(_ node: SpatialWindowNode) {
+        scene.focus(id: node.id)
+        leaveSpatialMode()
+        NSRunningApplication(processIdentifier: node.processID)?.activate()
     }
 
     private func setupOverlay(device: MTLDevice, renderer: MetalRenderer) {
@@ -206,7 +195,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         window.contentView = container
         overlayWindow = window
         self.inputView = inputView
-        passthrough.overlayWindow = window
         setupInput(inputView)
     }
 
@@ -219,23 +207,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             }
             self.scene.hover(id: hit.node.id, uv: hit.uv)
         }
-        view.onLeftDown = { [weak self] point, clickCount in
+        view.onLeftDown = { [weak self] point in
             guard let self, let hit = self.hit(at: point) else { return }
-            self.scene.focus(id: hit.node.id)
-            if clickCount >= 2 {
-                self.renderer?.camera.fly(to: hit.node)
-                return
-            }
-            self.lastMouseHit = hit
-            if self.interactionEnabled {
-                self.passthrough.mouseDown(hit, clickCount: clickCount)
-            }
-        }
-        view.onLeftUp = { [weak self] point, clickCount in
-            guard let self else { return }
-            defer { self.lastMouseHit = nil }
-            guard self.interactionEnabled, let hit = self.hit(at: point) ?? self.lastMouseHit else { return }
-            self.passthrough.mouseUp(hit, clickCount: clickCount)
+            self.switchToWindow(hit.node)
         }
         view.onOrbit = { [weak self] x, y in
             self?.renderer?.camera.orbit(deltaX: x, deltaY: y)
@@ -246,17 +220,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         view.onZoom = { [weak self] delta in
             self?.renderer?.camera.zoom(delta: delta)
         }
-        view.onScroll = { [weak self] point, event in
-            guard let self else { return }
-            if self.interactionEnabled, let hit = self.hit(at: point) {
-                self.passthrough.scroll(event, hit: hit)
-            } else {
-                self.renderer?.camera.zoom(delta: Float(event.scrollingDeltaY) * 0.06)
-            }
+        view.onCycle = { [weak self] delta in
+            guard let self, abs(delta) > 0.1 else { return }
+            let now = CACurrentMediaTime()
+            guard now - self.lastCoverFlowScroll > 0.16 else { return }
+            self.lastCoverFlowScroll = now
+            self.scene.selectNext(direction: delta > 0 ? 1 : -1)
         }
-        view.onKey = { [weak self] event, down in
-            guard let self, self.interactionEnabled else { return }
-            self.passthrough.key(event, down: down)
+        view.onMoveSelection = { [weak self] direction in
+            self?.scene.selectNext(direction: direction)
+        }
+        view.onActivateSelection = { [weak self] in
+            guard let self, let node = self.scene.selectedNode else { return }
+            self.switchToWindow(node)
         }
         view.onEscape = { [weak self] in
             self?.leaveSpatialMode()
@@ -290,8 +266,9 @@ private final class OverlayWindow: NSWindow {
 
 private final class GlobalHotKey {
     private let handler: () -> Void
-    private var hotKeyReference: EventHotKeyRef?
+    private var hotKeyReferences: [EventHotKeyRef] = []
     private var eventHandler: EventHandlerRef?
+    private(set) var displayShortcut = "Option–Space"
 
     init(handler: @escaping () -> Void) {
         self.handler = handler
@@ -299,7 +276,7 @@ private final class GlobalHotKey {
             eventClass: OSType(0x63617262),
             eventKind: UInt32(kEventHotKeyPressed)
         )
-        InstallEventHandler(
+        let handlerStatus = InstallEventHandler(
             GetApplicationEventTarget(),
             { _, _, userData in
                 guard let userData else { return OSStatus(noErr) }
@@ -314,23 +291,40 @@ private final class GlobalHotKey {
             Unmanaged.passUnretained(self).toOpaque(),
             &eventHandler
         )
-        let hotKeyID = EventHotKeyID(signature: OSType(0x53444B31), id: 1)
-        RegisterEventHotKey(
-            UInt32(kVK_Space),
-            UInt32(optionKey),
-            hotKeyID,
-            GetApplicationEventTarget(),
-            0,
-            &hotKeyReference
-        )
+        if handlerStatus != noErr {
+            NSLog("SpatialDesk hotkey handler registration failed: \(handlerStatus)")
+        }
+        let primaryStatus = register(modifiers: UInt32(optionKey), id: 1)
+        let fallbackStatus = register(modifiers: UInt32(optionKey | controlKey), id: 2)
+        if primaryStatus != noErr {
+            displayShortcut = "Control–Option–Space"
+            NSLog("SpatialDesk Option-Space registration failed: \(primaryStatus)")
+        }
+        if fallbackStatus != noErr {
+            NSLog("SpatialDesk Control-Option-Space registration failed: \(fallbackStatus)")
+        }
     }
 
     deinit {
-        if let hotKeyReference {
-            UnregisterEventHotKey(hotKeyReference)
-        }
+        hotKeyReferences.forEach { UnregisterEventHotKey($0) }
         if let eventHandler {
             RemoveEventHandler(eventHandler)
         }
+    }
+
+    private func register(modifiers: UInt32, id: UInt32) -> OSStatus {
+        var reference: EventHotKeyRef?
+        let status = RegisterEventHotKey(
+            UInt32(kVK_Space),
+            modifiers,
+            EventHotKeyID(signature: OSType(0x53444B31), id: id),
+            GetApplicationEventTarget(),
+            0,
+            &reference
+        )
+        if status == noErr, let reference {
+            hotKeyReferences.append(reference)
+        }
+        return status
     }
 }

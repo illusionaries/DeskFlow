@@ -40,13 +40,11 @@ fragment float4 kawaseBlurFragment(PostVertexOut in [[stage_in]],
     return float4(color / 6.0, 1.0);
 }
 
-static float3 acesToneMap(float3 color) {
-    const float a = 2.51;
-    const float b = 0.03;
-    const float c = 2.43;
-    const float d = 0.59;
-    const float e = 0.14;
-    return clamp((color * (a * color + b)) / (color * (c * color + d) + e), 0.0, 1.0);
+static float3 linearToSRGB(float3 color) {
+    color = clamp(color, 0.0, 1.0);
+    float3 lowRange = color * 12.92;
+    float3 highRange = 1.055 * pow(color, float3(1.0 / 2.4)) - 0.055;
+    return select(highRange, lowRange, color <= 0.0031308);
 }
 
 fragment float4 compositeFragment(PostVertexOut in [[stage_in]],
@@ -58,9 +56,5 @@ fragment float4 compositeFragment(PostVertexOut in [[stage_in]],
     float3 bloomColor = uniforms.parameters.z > 0.5 ? bloom.sample(sourceSampler, in.uv).rgb : float3(0.0);
     float3 color = sceneColor + bloomColor * uniforms.parameters.z * 0.32;
     color *= uniforms.parameters.w;
-    color = acesToneMap(color);
-    float2 centered = in.uv - 0.5;
-    float vignette = 1.0 - dot(centered, centered) * 0.28;
-    color = pow(max(color * vignette, 0.0), float3(1.0 / 2.2));
-    return float4(color, 1.0);
+    return float4(linearToSRGB(color), 1.0);
 }

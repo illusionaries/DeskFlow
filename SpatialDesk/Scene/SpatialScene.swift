@@ -7,15 +7,22 @@ final class SpatialScene {
     private(set) var nodes: [SpatialWindowNode] = []
     private var nodesByID: [CGWindowID: SpatialWindowNode] = [:]
     private var poses: [CGWindowID: SpatialPose] = [:]
+    private(set) var selectedIndex = 0
 
-    var layout: LayoutKind = .curvedArc
     var isActive = false
     var focusedWindowID: CGWindowID?
     var screenFrame = CGRect(x: 0, y: 0, width: 1440, height: 900)
     private var lastUpdate = CACurrentMediaTime()
 
+    var selectedNode: SpatialWindowNode? {
+        guard nodes.indices.contains(selectedIndex) else { return nil }
+        return nodes[selectedIndex]
+    }
+
     func synchronize(descriptors: [WindowDescriptor]) {
         let validIDs = Set(descriptors.map(\.id))
+        let previousOrder = nodes.map(\.id).filter { validIDs.contains($0) }
+        let previousIDs = Set(previousOrder)
         nodesByID = nodesByID.filter { validIDs.contains($0.key) }
         poses = poses.filter { validIDs.contains($0.key) }
 
@@ -35,13 +42,18 @@ final class SpatialScene {
                 node.targetHeight = node.flatHeight
             }
         }
-        nodes = descriptors.compactMap { nodesByID[$0.id] }
+        let descriptorsByID = Dictionary(uniqueKeysWithValues: descriptors.map { ($0.id, $0) })
+        let orderedDescriptors = previousOrder.compactMap { descriptorsByID[$0] } +
+            descriptors.filter { !previousIDs.contains($0.id) }
+        nodes = orderedDescriptors.compactMap { nodesByID[$0.id] }
+        selectedIndex = min(selectedIndex, max(nodes.count - 1, 0))
         applyLayout()
     }
 
     func activate(screenFrame: CGRect) {
         self.screenFrame = screenFrame
         isActive = true
+        selectedIndex = min(selectedIndex, max(nodes.count - 1, 0))
         lastUpdate = CACurrentMediaTime()
         for node in nodes {
             configureFlatPose(for: node)
@@ -50,8 +62,8 @@ final class SpatialScene {
             node.quaternion = simd_quatf(angle: 0, axis: simd_float3(0, 1, 0))
             node.width = node.flatWidth
             node.height = node.flatHeight
-            applyTargetPose(to: node)
         }
+        applyLayout()
     }
 
     func deactivate() {
@@ -73,12 +85,26 @@ final class SpatialScene {
     func applyLayout() {
         for (index, node) in nodes.enumerated() {
             let aspect = Float(node.originalQuartzFrame.width / max(node.originalQuartzFrame.height, 1))
-            let pose = LayoutEngine.pose(at: index, count: nodes.count, aspect: aspect, layout: layout)
+            let pose = LayoutEngine.pose(at: index, selectedIndex: selectedIndex, aspect: aspect)
             poses[node.id] = pose
             if isActive {
-                applyTargetPose(to: node)
+                node.targetPosition = pose.position
+                node.targetQuaternion = pose.quaternion
+                node.targetScale = pose.scale
+                node.targetWidth = pose.width
+                node.targetHeight = pose.height
             }
+            node.isFocused = index == selectedIndex
         }
+        focusedWindowID = selectedNode?.id
+    }
+
+    func selectNext(direction: Int) {
+        guard !nodes.isEmpty, direction != 0 else { return }
+        let nextIndex = min(max(selectedIndex + direction, 0), nodes.count - 1)
+        guard nextIndex != selectedIndex else { return }
+        selectedIndex = nextIndex
+        applyLayout()
     }
 
     func update() {
@@ -110,15 +136,6 @@ final class SpatialScene {
     func focus(id: CGWindowID) {
         focusedWindowID = id
         nodes.forEach { $0.isFocused = $0.id == id }
-    }
-
-    private func applyTargetPose(to node: SpatialWindowNode) {
-        guard let pose = poses[node.id] else { return }
-        node.targetPosition = pose.position
-        node.targetQuaternion = pose.quaternion
-        node.targetScale = pose.scale
-        node.targetWidth = pose.width
-        node.targetHeight = pose.height
     }
 
     private func configureFlatPose(for node: SpatialWindowNode) {

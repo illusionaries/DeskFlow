@@ -11,13 +11,6 @@ struct RayHit {
     var uv: SIMD2<Float>
     var localPoint: simd_float3
     var distance: Float
-
-    var quartzPoint: CGPoint {
-        CGPoint(
-            x: node.originalQuartzFrame.origin.x + CGFloat(uv.x) * node.originalQuartzFrame.width,
-            y: node.originalQuartzFrame.origin.y + CGFloat(uv.y) * node.originalQuartzFrame.height
-        )
-    }
 }
 
 private extension SIMD4 where Scalar == Float {

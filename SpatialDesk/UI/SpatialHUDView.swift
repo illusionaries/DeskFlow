@@ -5,19 +5,12 @@ struct SpatialHUDView: View {
 
     var body: some View {
         HStack(spacing: 18) {
-            Picker("Layout", selection: $appDelegate.layout) {
-                ForEach(LayoutKind.allCases) { layout in
-                    Text(layout.rawValue).tag(layout)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .frame(width: 265)
+            Label("Cover Flow", systemImage: "rectangle.stack")
+                .frame(width: 110)
 
             Divider().frame(height: 22)
             Toggle("Reflections", isOn: $appDelegate.reflectionsEnabled)
             Toggle("Bloom", isOn: $appDelegate.bloomEnabled)
-            Toggle("Passthrough", isOn: $appDelegate.interactionEnabled)
         }
         .toggleStyle(.switch)
         .controlSize(.small)

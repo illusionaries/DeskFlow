@@ -17,13 +17,6 @@ struct PermissionsView: View {
                 granted: appDelegate.screenRecordingGranted,
                 action: appDelegate.requestScreenRecording
             )
-            permissionRow(
-                title: "Accessibility",
-                detail: "Maps clicks, scrolling, and keyboard input to windows.",
-                granted: appDelegate.accessibilityGranted,
-                action: appDelegate.requestAccessibility
-            )
-
             Button(appDelegate.isSpatialActive ? "Leave Spatial Desktop" : "Enter Spatial Desktop") {
                 appDelegate.toggleSpatialMode()
             }
@@ -39,7 +32,7 @@ struct PermissionsView: View {
 
             Divider()
             HStack {
-                Text("Option–Space · Esc to exit")
+                Text("\(appDelegate.hotKeyDisplay) · Esc to exit")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()

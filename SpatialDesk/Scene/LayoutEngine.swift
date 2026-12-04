@@ -1,14 +1,6 @@
 import Foundation
 import simd
 
-enum LayoutKind: String, CaseIterable, Identifiable {
-    case curvedArc = "Curved Arc"
-    case carousel = "Carousel"
-    case grid = "Grid"
-
-    var id: String { rawValue }
-}
-
 struct SpatialPose {
     var position: simd_float3
     var quaternion: simd_quatf
@@ -18,47 +10,23 @@ struct SpatialPose {
 }
 
 enum LayoutEngine {
-    static func pose(at index: Int, count: Int, aspect: Float, layout: LayoutKind) -> SpatialPose {
-        let height: Float = count > 8 ? 2.1 : 2.6
+    static func pose(at index: Int, selectedIndex: Int, aspect: Float) -> SpatialPose {
+        let offset = index - selectedIndex
+        let distance = abs(offset)
+        let direction: Float = offset == 0 ? 0 : (offset > 0 ? 1 : -1)
+        let height: Float = 2.8
         let width = height * max(aspect, 0.2)
-        switch layout {
-        case .curvedArc:
-            let spacing = max(width + 0.35, 2.7)
-            let radius = max(10, spacing * Float(count) / 1.45)
-            let angle = (Float(index) - Float(count - 1) * 0.5) * spacing / radius
-            return SpatialPose(
-                position: simd_float3(sin(angle) * radius, 0.35, (cos(angle) - 1) * radius),
-                quaternion: simd_quatf(angle: -angle, axis: simd_float3(0, 1, 0)),
-                scale: 1,
-                width: width,
-                height: height
-            )
-        case .carousel:
-            let radius = max(5.8, Float(count) * 0.72)
-            let angle = Float(index) / Float(max(count, 1)) * 2 * .pi
-            return SpatialPose(
-                position: simd_float3(sin(angle) * radius, 0.25, cos(angle) * radius - radius + 1),
-                quaternion: simd_quatf(angle: angle, axis: simd_float3(0, 1, 0)),
-                scale: 1,
-                width: width,
-                height: height
-            )
-        case .grid:
-            let columns = Int(ceil(sqrt(Double(max(count, 1)))))
-            let rows = Int(ceil(Double(max(count, 1)) / Double(columns)))
-            let row = index / columns
-            let column = index % columns
-            let columnsInRow = min(columns, count - row * columns)
-            let cellWidth = min(max(width, 2.5), 4.2)
-            let x = (Float(column) - Float(columnsInRow - 1) * 0.5) * (cellWidth + 0.45)
-            let y = (Float(rows - 1) * 0.5 - Float(row)) * (height + 0.55) + 0.35
-            return SpatialPose(
-                position: simd_float3(x, y, -Float(row) * 0.25),
-                quaternion: simd_quatf(angle: 0, axis: simd_float3(0, 1, 0)),
-                scale: min(1, 3.8 / max(width, 0.1)),
-                width: width,
-                height: height
-            )
-        }
+        let baseScale = min(1, 4.8 / max(width, 0.1))
+        let sideScale = baseScale * max(0.72, 0.9 - Float(max(distance - 1, 0)) * 0.035)
+        let x = direction * (distance == 0 ? 0 : 3.15 + Float(distance - 1) * 1.45)
+        let z = distance == 0 ? 1.8 : 0.2 - Float(distance - 1) * 0.28
+        let angle = -direction * (distance == 1 ? 52 : 60) * .pi / 180
+        return SpatialPose(
+            position: simd_float3(x, 0.35, z),
+            quaternion: simd_quatf(angle: angle, axis: simd_float3(0, 1, 0)),
+            scale: distance == 0 ? baseScale * 1.06 : sideScale,
+            width: width,
+            height: height
+        )
     }
 }
