@@ -9,6 +9,10 @@ struct SpatialHUDView: View {
                 .frame(width: 110)
 
             Divider().frame(height: 22)
+            Label(appDelegate.gestureStatus, systemImage: "hand.raised.fill")
+                .foregroundStyle(appDelegate.gesturesEnabled ? .primary : .secondary)
+                .frame(width: 190, alignment: .leading)
+                .lineLimit(1)
             Toggle("Reflections", isOn: $appDelegate.reflectionsEnabled)
             Toggle("Bloom", isOn: $appDelegate.bloomEnabled)
         }

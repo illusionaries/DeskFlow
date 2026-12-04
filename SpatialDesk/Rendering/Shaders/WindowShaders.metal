@@ -56,3 +56,36 @@ fragment float4 windowFragment(WindowVertexOut in [[stage_in]],
     }
     return float4(color, sampled.a * alpha * uniforms.opacity);
 }
+
+struct LabelVertexOut {
+    float4 position [[position]];
+    float2 uv;
+};
+
+vertex LabelVertexOut labelVertex(uint vertexID [[vertex_id]], constant LabelUniforms &uniforms [[buffer(0)]]) {
+    const float2 vertices[6] = {
+        float2(-0.5, -0.5), float2(0.5, -0.5), float2(-0.5, 0.5),
+        float2(-0.5, 0.5), float2(0.5, -0.5), float2(0.5, 0.5)
+    };
+    LabelVertexOut out;
+    out.position = uniforms.viewProjection * uniforms.model * float4(vertices[vertexID] * uniforms.size, 0.0, 1.0);
+    out.uv = float2(vertices[vertexID].x + 0.5, 0.5 - vertices[vertexID].y);
+    return out;
+}
+
+fragment float4 labelFragment(LabelVertexOut in [[stage_in]],
+                              constant LabelUniforms &uniforms [[buffer(0)]],
+                              texture2d<float> content [[texture(0)]]) {
+    constexpr sampler contentSampler(filter::linear, address::clamp_to_edge);
+    float4 sampled = content.sample(contentSampler, in.uv);
+    float alpha = sampled.a * uniforms.opacity;
+    float3 color = sampled.rgb * uniforms.opacity;
+    if (uniforms.reflection > 0.5) {
+        color *= 0.65;
+        alpha *= 0.55;
+    }
+    if (alpha < 0.005) {
+        discard_fragment();
+    }
+    return float4(color, alpha);
+}

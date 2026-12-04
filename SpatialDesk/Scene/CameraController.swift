@@ -65,6 +65,13 @@ final class CameraController {
         desiredDistance = 12
     }
 
+    func faceFront() {
+        desiredTarget = .zero
+        desiredYaw = 0
+        desiredPitch = 0
+        desiredDistance = 12
+    }
+
     func update(deltaTime: Float) {
         let progress = 1 - exp(-min(deltaTime, 0.05) * 12)
         target += (desiredTarget - target) * progress

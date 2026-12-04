@@ -33,10 +33,13 @@ final class SpatialWindowNode: Identifiable {
     var flatWidth: Float = 3
     var flatHeight: Float = 2
     var opacity: Float = 1
+    var targetOpacity: Float = 1
     var isHovered = false
     var isFocused = false
     var reticleUV = SIMD2<Float>(repeating: 0.5)
     var showsReticle = false
+    var labelTexture: MTLTexture?
+    var labelSignature: String?
 
     private let textureStorage = OSAllocatedUnfairLock<MTLTexture?>(initialState: nil)
 
@@ -87,5 +90,6 @@ final class SpatialWindowNode: Identifiable {
         scale += (targetScale - scale) * rotationProgress
         width += (targetWidth - width) * rotationProgress
         height += (targetHeight - height) * rotationProgress
+        opacity += (targetOpacity - opacity) * rotationProgress
     }
 }

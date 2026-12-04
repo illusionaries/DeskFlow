@@ -1,4 +1,6 @@
 import AppKit
+import ApplicationServices
+import AVFoundation
 import Carbon
 import Combine
 import Metal
@@ -11,6 +13,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     @Published private(set) var screenRecordingGranted = false
     @Published private(set) var isSpatialActive = false
     @Published private(set) var hotKeyDisplay = "Option–Space"
+    @Published private(set) var cameraGranted = false
+    @Published private(set) var accessibilityGranted = false
+    @Published private(set) var gestureStatus = "Off"
+    @Published var gesturesEnabled = UserDefaults.standard.object(forKey: "gesturesEnabled") as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(gesturesEnabled, forKey: "gesturesEnabled")
+            if gesturesEnabled {
+                requestCamera()
+            } else {
+                gestureController?.stop()
+                gestureStatus = "Off"
+            }
+        }
+    }
     @Published var reflectionsEnabled = true {
         didSet { renderer?.reflectionsEnabled = reflectionsEnabled }
     }
@@ -19,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     }
 
     var permissionsGranted: Bool {
-        screenRecordingGranted
+        screenRecordingGranted && accessibilityGranted
     }
 
     private let scene = SpatialScene()
@@ -29,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private var inputView: SpatialInputView?
     private var permissionsWindow: NSWindow?
     private var hotKey: GlobalHotKey?
+    private var gestureController: HandGestureController?
     private var captureRefreshTimer: Timer?
     private var permissionRefreshTimer: Timer?
     private var transitionIdentifier = 0
@@ -49,6 +66,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             }
             self.hotKey = hotKey
             hotKeyDisplay = hotKey.displayShortcut
+            let gestureController = HandGestureController()
+            gestureController.onEvent = { [weak self] event in
+                self?.handleGesture(event)
+            }
+            gestureController.onStatus = { [weak self] status in
+                self?.gestureStatus = status
+            }
+            self.gestureController = gestureController
+            if gesturesEnabled {
+                requestCamera()
+            }
             startTimers()
         } catch {
             let alert = NSAlert(error: error)
@@ -66,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         captureRefreshTimer?.invalidate()
         permissionRefreshTimer?.invalidate()
         captureManager?.stop()
+        gestureController?.stop()
         hotKey = nil
     }
 
@@ -81,6 +110,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
     func refreshPermissions() {
         screenRecordingGranted = CGPreflightScreenCaptureAccess()
+        cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
+        accessibilityGranted = AXIsProcessTrusted()
+        if gesturesEnabled, cameraGranted {
+            gestureController?.start()
+        }
+    }
+
+    func requestCamera() {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            cameraGranted = true
+            gestureController?.start()
+        case .notDetermined:
+            gestureStatus = "Requesting camera access…"
+            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    self.cameraGranted = granted
+                    if granted, self.gesturesEnabled {
+                        self.gestureController?.start()
+                    } else {
+                        self.gestureStatus = "Camera permission required"
+                    }
+                }
+            }
+        default:
+            cameraGranted = false
+            gestureStatus = "Camera permission required"
+            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera")!)
+        }
+    }
+
+    func requestAccessibility() {
+        accessibilityGranted = AXIsProcessTrustedWithOptions([
+            kAXTrustedCheckOptionPrompt.takeUnretainedValue() as CFString: true
+        ] as CFDictionary)
+        if !accessibilityGranted {
+            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+        }
     }
 
     func requestScreenRecording() {
@@ -100,7 +168,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
             return
         }
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 420, height: 320),
+            contentRect: NSRect(x: 0, y: 0, width: 440, height: 550),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -118,6 +186,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         guard let overlayWindow, let inputView else { return }
         transitionIdentifier += 1
         isSpatialActive = true
+        gestureController?.setSpatialActive(true)
+        renderer?.resetFloor()
         renderer?.camera.reset()
         let screenFrame = NSScreen.main?.frame ?? overlayWindow.frame
         scene.activate(screenFrame: screenFrame)
@@ -133,13 +203,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         }
     }
 
-    private func leaveSpatialMode() {
+    private func leaveSpatialMode(selecting node: SpatialWindowNode? = nil) {
         transitionIdentifier += 1
         let identifier = transitionIdentifier
         isSpatialActive = false
-        scene.deactivate()
+        gestureController?.setSpatialActive(false)
+        if let node {
+            renderer?.lowerFloorForExit()
+            renderer?.camera.faceFront()
+            scene.prepareForActivation(
+                id: node.id,
+                screenFrame: overlayWindow?.frame ?? NSScreen.main?.frame ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
+            )
+        } else {
+            scene.deactivate()
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.48) { [weak self] in
             guard let self, self.transitionIdentifier == identifier, !self.isSpatialActive else { return }
+            if node != nil {
+                self.scene.deactivate()
+            }
             self.captureManager?.stop()
             self.inputView?.isPaused = true
             self.overlayWindow?.ignoresMouseEvents = true
@@ -149,8 +232,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
 
     private func switchToWindow(_ node: SpatialWindowNode) {
         scene.focus(id: node.id)
-        leaveSpatialMode()
-        NSRunningApplication(processIdentifier: node.processID)?.activate()
+        leaveSpatialMode(selecting: node)
+        WindowActivator.activate(node)
     }
 
     private func setupOverlay(device: MTLDevice, renderer: MetalRenderer) {
@@ -243,6 +326,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private func hit(at point: CGPoint) -> RayHit? {
         guard let inputView, let ray = Raycaster.ray(at: point, viewSize: inputView.bounds.size, camera: renderer!.camera) else { return nil }
         return Raycaster.hitTest(ray: ray, nodes: scene.nodes)
+    }
+
+    private func handleGesture(_ event: GestureEvent) {
+        switch event {
+        case .enter:
+            guard !isSpatialActive else { return }
+            toggleSpatialMode()
+        case .swipe(let direction):
+            guard isSpatialActive else { return }
+            scene.selectNext(direction: direction)
+        case .select:
+            guard isSpatialActive, let node = scene.selectedNode else { return }
+            switchToWindow(node)
+        }
     }
 
     private func handleHotKey() {

@@ -7,39 +7,55 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0918834A2CEE4DAF827089A2 /* WindowSpaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04FA39F92FF7462BF67C6AB2 /* WindowSpaces.swift */; };
 		0F142A183320F7FB5F2FC521 /* PermissionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70E75034E5C80A2540A7A3AC /* PermissionsView.swift */; };
 		2764291E183D60EB6910E6E3 /* PostProcess.metal in Sources */ = {isa = PBXBuildFile; fileRef = EBBED50280EF0C49CEBAF799 /* PostProcess.metal */; };
 		31044732446F29A923E9B9E0 /* FloorShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = D52C8FD0ABA203101A11ECF7 /* FloorShaders.metal */; };
 		38E8D8DFBBC8716C1516593C /* LayoutEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3669A939CA95DAF7FD1577 /* LayoutEngine.swift */; };
 		49EE62F2701CC281AEC72BAC /* PostProcessPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3580082635F7EB871D19DE9C /* PostProcessPipeline.swift */; };
 		5426338819D3B071EC386D32 /* SpatialScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E521FEB4078EDAEE0827A71 /* SpatialScene.swift */; };
+		62A880819F070B08D194DF71 /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = 2D6FC95C43AFA13ADFDFC144 /* MLX */; };
 		68F25BBF5284BE4FDBDC54BC /* CaptureManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD297FD3D3EBCFEA395B0A45 /* CaptureManager.swift */; };
 		6B3B7C719AD72FFB4BB531D4 /* SpatialHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15B47B3F59914870F0BBC328 /* SpatialHUDView.swift */; };
+		7DF95FA1996D164482148950 /* WindowActivator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2013E4F3D5CEA857F099DE9 /* WindowActivator.swift */; };
 		8B08AB8F9F4B6A8A0F6D442A /* SpatialWindowNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE6F82D98C15E9DDBFF6E5B5 /* SpatialWindowNode.swift */; };
+		986BD3AB17C8A1AD3646D997 /* HandGestureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1440319D88D93F4A0DF4E0A /* HandGestureController.swift */; };
 		9ECC21AE500998024BFE569D /* WindowStreamOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6541C9C62258DE44A9E664E5 /* WindowStreamOutput.swift */; };
 		A15EDC4EA1087699B69D4FBC /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87960FEC4AAC87207B559D59 /* CameraController.swift */; };
+		A379FC0390C85FB195AFD405 /* WindowLabelTexture.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC175C8317A662AAEAAA078F /* WindowLabelTexture.swift */; };
 		B16865699420480D5D24A8BD /* MetalRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9AD282EA42EDFE5D3E52C36 /* MetalRenderer.swift */; };
 		B5F618BD27A72DB25933D5DA /* WindowShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 198E8CFDF7DDB33643720746 /* WindowShaders.metal */; };
 		B84296E840B3AACE3598FF1D /* SpatialDeskApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF81AD2976C61A3EF882664F /* SpatialDeskApp.swift */; };
+		C3B315747959576EF1E1F8CA /* HandGestureModel.json in Resources */ = {isa = PBXBuildFile; fileRef = 2A4FB9A3EF5F20389FB26985 /* HandGestureModel.json */; };
+		C9D089771D5D770AFDB1B15A /* GestureStateMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FDAF63F00C688EFA6404AC7 /* GestureStateMachine.swift */; };
+		D42F4D996CF224374B9AA0EA /* MLXHandClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70BCED8CCB0054101B8AB7BF /* MLXHandClassifier.swift */; };
 		D6B306A274929C40B269D695 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B83EEAE4EEC0B4A26394703 /* AppDelegate.swift */; };
 		EE2691F9F4BB8FA8DD6BF7DA /* Raycaster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE6791B12886ECFD44A4FC5 /* Raycaster.swift */; };
 		FBEB344E70596DB040F843D0 /* SpatialInputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56672E442212B408C0A270DB /* SpatialInputView.swift */; };
+		FEDD72F9AD45860BB4B1CA5E /* MLXNN in Frameworks */ = {isa = PBXBuildFile; productRef = AF72EEC010B6E17E8AF84327 /* MLXNN */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		04FA39F92FF7462BF67C6AB2 /* WindowSpaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowSpaces.swift; sourceTree = "<group>"; };
 		0EE6791B12886ECFD44A4FC5 /* Raycaster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Raycaster.swift; sourceTree = "<group>"; };
 		15B47B3F59914870F0BBC328 /* SpatialHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialHUDView.swift; sourceTree = "<group>"; };
 		198E8CFDF7DDB33643720746 /* WindowShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = WindowShaders.metal; sourceTree = "<group>"; };
 		1E521FEB4078EDAEE0827A71 /* SpatialScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialScene.swift; sourceTree = "<group>"; };
+		2A4FB9A3EF5F20389FB26985 /* HandGestureModel.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = HandGestureModel.json; sourceTree = "<group>"; };
 		3580082635F7EB871D19DE9C /* PostProcessPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostProcessPipeline.swift; sourceTree = "<group>"; };
+		4FDAF63F00C688EFA6404AC7 /* GestureStateMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureStateMachine.swift; sourceTree = "<group>"; };
 		56672E442212B408C0A270DB /* SpatialInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialInputView.swift; sourceTree = "<group>"; };
 		5D3669A939CA95DAF7FD1577 /* LayoutEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutEngine.swift; sourceTree = "<group>"; };
 		6541C9C62258DE44A9E664E5 /* WindowStreamOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowStreamOutput.swift; sourceTree = "<group>"; };
 		6F9529AD4C427F42DD9BD5A2 /* Common.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Common.h; sourceTree = "<group>"; };
+		70BCED8CCB0054101B8AB7BF /* MLXHandClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLXHandClassifier.swift; sourceTree = "<group>"; };
 		70E75034E5C80A2540A7A3AC /* PermissionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsView.swift; sourceTree = "<group>"; };
 		87960FEC4AAC87207B559D59 /* CameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraController.swift; sourceTree = "<group>"; };
 		9B83EEAE4EEC0B4A26394703 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		A1440319D88D93F4A0DF4E0A /* HandGestureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandGestureController.swift; sourceTree = "<group>"; };
+		A2013E4F3D5CEA857F099DE9 /* WindowActivator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowActivator.swift; sourceTree = "<group>"; };
 		A6F19CB648281D176F7BCF9E /* SpatialDesk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpatialDesk.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC175C8317A662AAEAAA078F /* WindowLabelTexture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowLabelTexture.swift; sourceTree = "<group>"; };
 		CD297FD3D3EBCFEA395B0A45 /* CaptureManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureManager.swift; sourceTree = "<group>"; };
 		CF81AD2976C61A3EF882664F /* SpatialDeskApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialDeskApp.swift; sourceTree = "<group>"; };
 		D235C987EE651DC221201F03 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -48,6 +64,18 @@
 		EBBED50280EF0C49CEBAF799 /* PostProcess.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = PostProcess.metal; sourceTree = "<group>"; };
 		F9AD282EA42EDFE5D3E52C36 /* MetalRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRenderer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3EA58B2998F540AAF270ABC8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				62A880819F070B08D194DF71 /* MLX in Frameworks */,
+				FEDD72F9AD45860BB4B1CA5E /* MLXNN in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		0AB7A269C8713A5CF487B895 /* Products */ = {
@@ -62,6 +90,7 @@
 			isa = PBXGroup;
 			children = (
 				0EE6791B12886ECFD44A4FC5 /* Raycaster.swift */,
+				A2013E4F3D5CEA857F099DE9 /* WindowActivator.swift */,
 			);
 			path = Interaction;
 			sourceTree = "<group>";
@@ -87,10 +116,22 @@
 			path = Shaders;
 			sourceTree = "<group>";
 		};
+		993FAE8496DDFD5AED657DE1 /* Gestures */ = {
+			isa = PBXGroup;
+			children = (
+				4FDAF63F00C688EFA6404AC7 /* GestureStateMachine.swift */,
+				A1440319D88D93F4A0DF4E0A /* HandGestureController.swift */,
+				2A4FB9A3EF5F20389FB26985 /* HandGestureModel.json */,
+				70BCED8CCB0054101B8AB7BF /* MLXHandClassifier.swift */,
+			);
+			path = Gestures;
+			sourceTree = "<group>";
+		};
 		A6CE4AB2000951AC8B245F1E /* Capture */ = {
 			isa = PBXGroup;
 			children = (
 				CD297FD3D3EBCFEA395B0A45 /* CaptureManager.swift */,
+				04FA39F92FF7462BF67C6AB2 /* WindowSpaces.swift */,
 				6541C9C62258DE44A9E664E5 /* WindowStreamOutput.swift */,
 			);
 			path = Capture;
@@ -103,6 +144,7 @@
 				D235C987EE651DC221201F03 /* Info.plist */,
 				CF81AD2976C61A3EF882664F /* SpatialDeskApp.swift */,
 				A6CE4AB2000951AC8B245F1E /* Capture */,
+				993FAE8496DDFD5AED657DE1 /* Gestures */,
 				1001B12182FC55D4EA2D71F9 /* Interaction */,
 				E49D2AEC4AF4A63312E64E61 /* Rendering */,
 				F967B5EC25BC8B2157EAD209 /* Scene */,
@@ -116,6 +158,7 @@
 			children = (
 				F9AD282EA42EDFE5D3E52C36 /* MetalRenderer.swift */,
 				3580082635F7EB871D19DE9C /* PostProcessPipeline.swift */,
+				BC175C8317A662AAEAAA078F /* WindowLabelTexture.swift */,
 				76915E78683A82594122B1D7 /* Shaders */,
 			);
 			path = Rendering;
@@ -148,6 +191,8 @@
 			buildConfigurationList = A9FECC218AEEAB589C2C33BF /* Build configuration list for PBXNativeTarget "SpatialDesk" */;
 			buildPhases = (
 				E89A67D13235BA85836E43F8 /* Sources */,
+				A66888B98C579A4DFE247BC0 /* Resources */,
+				3EA58B2998F540AAF270ABC8 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -155,6 +200,8 @@
 			);
 			name = SpatialDesk;
 			packageProductDependencies = (
+				2D6FC95C43AFA13ADFDFC144 /* MLX */,
+				AF72EEC010B6E17E8AF84327 /* MLXNN */,
 			);
 			productName = SpatialDesk;
 			productReference = A6F19CB648281D176F7BCF9E /* SpatialDesk.app */;
@@ -183,6 +230,9 @@
 			);
 			mainGroup = EC29FFC389ECE5C91DF180E1;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				CC0261BCBC226EA5D1F7EA32 /* XCRemoteSwiftPackageReference "mlx-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 0AB7A269C8713A5CF487B895 /* Products */;
 			projectDirPath = "";
@@ -193,6 +243,17 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		A66888B98C579A4DFE247BC0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C3B315747959576EF1E1F8CA /* HandGestureModel.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		E89A67D13235BA85836E43F8 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -202,7 +263,10 @@
 				A15EDC4EA1087699B69D4FBC /* CameraController.swift in Sources */,
 				68F25BBF5284BE4FDBDC54BC /* CaptureManager.swift in Sources */,
 				31044732446F29A923E9B9E0 /* FloorShaders.metal in Sources */,
+				C9D089771D5D770AFDB1B15A /* GestureStateMachine.swift in Sources */,
+				986BD3AB17C8A1AD3646D997 /* HandGestureController.swift in Sources */,
 				38E8D8DFBBC8716C1516593C /* LayoutEngine.swift in Sources */,
+				D42F4D996CF224374B9AA0EA /* MLXHandClassifier.swift in Sources */,
 				B16865699420480D5D24A8BD /* MetalRenderer.swift in Sources */,
 				0F142A183320F7FB5F2FC521 /* PermissionsView.swift in Sources */,
 				2764291E183D60EB6910E6E3 /* PostProcess.metal in Sources */,
@@ -213,7 +277,10 @@
 				FBEB344E70596DB040F843D0 /* SpatialInputView.swift in Sources */,
 				5426338819D3B071EC386D32 /* SpatialScene.swift in Sources */,
 				8B08AB8F9F4B6A8A0F6D442A /* SpatialWindowNode.swift in Sources */,
+				7DF95FA1996D164482148950 /* WindowActivator.swift in Sources */,
+				A379FC0390C85FB195AFD405 /* WindowLabelTexture.swift in Sources */,
 				B5F618BD27A72DB25933D5DA /* WindowShaders.metal in Sources */,
+				0918834A2CEE4DAF827089A2 /* WindowSpaces.swift in Sources */,
 				9ECC21AE500998024BFE569D /* WindowStreamOutput.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -410,6 +477,30 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		CC0261BCBC226EA5D1F7EA32 /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.32.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2D6FC95C43AFA13ADFDFC144 /* MLX */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CC0261BCBC226EA5D1F7EA32 /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLX;
+		};
+		AF72EEC010B6E17E8AF84327 /* MLXNN */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CC0261BCBC226EA5D1F7EA32 /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLXNN;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A9E1A01748A37ECC951B92A1 /* Project object */;
 }

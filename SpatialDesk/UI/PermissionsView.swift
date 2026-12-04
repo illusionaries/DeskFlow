@@ -7,7 +7,7 @@ struct PermissionsView: View {
         VStack(alignment: .leading, spacing: 16) {
             Label("SpatialDesk", systemImage: "square.stack.3d.up.fill")
                 .font(.title2.weight(.semibold))
-            Text("Arrange live windows in a navigable 3D workspace. Press Option–Space to enter or leave.")
+            Text("Arrange live windows in Cover Flow. Use the menu, a shortcut, or a raised-hand gesture to enter.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -17,6 +17,27 @@ struct PermissionsView: View {
                 granted: appDelegate.screenRecordingGranted,
                 action: appDelegate.requestScreenRecording
             )
+            permissionRow(
+                title: "Cross-Space Navigation",
+                detail: appDelegate.accessibilityGranted ? "Exact window focus is enabled." : "Accessibility is required to focus a specific window on another Space.",
+                granted: appDelegate.accessibilityGranted,
+                action: appDelegate.requestAccessibility
+            )
+            Divider()
+            Toggle("Camera Hand Gestures", isOn: $appDelegate.gesturesEnabled)
+                .toggleStyle(.switch)
+            Text("Hold an open palm up to enter. Wave to move windows, and hold a fist to select the current window. Processing stays on this Mac.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if appDelegate.gesturesEnabled {
+                permissionRow(
+                    title: "Camera",
+                    detail: appDelegate.gestureStatus,
+                    granted: appDelegate.cameraGranted,
+                    action: appDelegate.requestCamera
+                )
+            }
             Button(appDelegate.isSpatialActive ? "Leave Spatial Desktop" : "Enter Spatial Desktop") {
                 appDelegate.toggleSpatialMode()
             }

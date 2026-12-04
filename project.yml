@@ -1,4 +1,8 @@
 name: SpatialDesk
+packages:
+  MLXSwift:
+    url: https://github.com/ml-explore/mlx-swift
+    from: 0.32.3
 options:
   bundleIdPrefix: com.spatialdesk
   deploymentTarget:
@@ -19,6 +23,11 @@ targets:
     deploymentTarget: "14.0"
     sources:
       - path: SpatialDesk
+    dependencies:
+      - package: MLXSwift
+        product: MLX
+      - package: MLXSwift
+        product: MLXNN
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.spatialdesk.SpatialDesk

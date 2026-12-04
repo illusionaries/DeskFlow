@@ -72,7 +72,7 @@ final class SpatialInputView: MTKView {
         } else {
             let horizontal = event.scrollingDeltaX
             let vertical = event.scrollingDeltaY
-            onCycle?(Float(abs(horizontal) > abs(vertical) ? horizontal : vertical))
+            onCycle?(Float(abs(horizontal) > abs(vertical) ? -horizontal : vertical))
         }
     }
 

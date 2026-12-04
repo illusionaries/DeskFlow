@@ -14,7 +14,7 @@ vertex FloorVertexOut floorVertex(uint vertexID [[vertex_id]], constant FloorUni
     };
     float2 point = vertices[vertexID] * 80.0;
     FloorVertexOut out;
-    out.worldPosition = float3(point.x, -2.25, point.y);
+    out.worldPosition = float3(point.x, -2.25 + uniforms.parameters.y, point.y);
     out.position = uniforms.viewProjection * float4(out.worldPosition, 1.0);
     return out;
 }
