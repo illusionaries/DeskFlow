@@ -24,9 +24,9 @@ enum WindowActivator {
         if windows.count == 1 {
             return windows[0]
         }
-        return windows.max { lhs, rhs in
-            score(lhs, for: node) < score(rhs, for: node)
-        }.flatMap { score($0, for: node) > 0 ? $0 : nil }
+        let matches = windows.map { (window: $0, score: score($0, for: node)) }
+        guard let best = matches.max(by: { $0.score < $1.score }), best.score > 0 else { return nil }
+        return best.window
     }
 
     private static func score(_ window: AXUIElement, for node: SpatialWindowNode) -> Int {

@@ -6,11 +6,10 @@ import MetalKit
 import ScreenCaptureKit
 
 @MainActor
-final class CaptureManager: NSObject {
+final class CaptureManager {
     private let device: MTLDevice
     private let scene: SpatialScene
-    private var streams: [CGWindowID: SCStream] = [:]
-    private var outputs: [CGWindowID: WindowStreamOutput] = [:]
+    private var streams: [CGWindowID: (stream: SCStream, output: WindowStreamOutput)] = [:]
     private let captureQueue = DispatchQueue(label: "com.spatialdesk.capture", qos: .userInteractive)
     private let activeStreamLimit = 16
     private var isRefreshing = false
@@ -93,14 +92,15 @@ final class CaptureManager: NSObject {
         let stream = SCStream(filter: filter, configuration: configuration, delegate: output)
         do {
             try stream.addStreamOutput(output, type: .screen, sampleHandlerQueue: captureQueue)
-            streams[id] = stream
-            outputs[id] = output
+            streams[id] = (stream, output)
             Task {
                 do {
                     try await stream.startCapture()
                 } catch {
                     NSLog("SpatialDesk stream start failed: \(error.localizedDescription)")
-                    await MainActor.run { self.stopStream(id: id) }
+                    if streams[id]?.stream === stream {
+                        stopStream(id: id)
+                    }
                 }
             }
         } catch {
@@ -109,10 +109,9 @@ final class CaptureManager: NSObject {
     }
 
     private func stopStream(id: CGWindowID) {
-        guard let stream = streams.removeValue(forKey: id) else { return }
-        outputs.removeValue(forKey: id)
+        guard let capture = streams.removeValue(forKey: id) else { return }
         Task {
-            try? await stream.stopCapture()
+            try? await capture.stream.stopCapture()
         }
     }
 

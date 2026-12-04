@@ -27,7 +27,7 @@ fragment float4 floorFragment(FloorVertexOut in [[stage_in]],
     float fineGrid = 1.0 - min(min(coordinate.x, coordinate.y), 1.0);
     float2 majorCoordinate = abs(fract(in.worldPosition.xz / 5.0 - 0.5) - 0.5) / max(fwidth(in.worldPosition.xz / 5.0), 0.0001);
     float majorGrid = 1.0 - min(min(majorCoordinate.x, majorCoordinate.y), 1.0);
-    float fog = exp(-length(in.worldPosition.xz - uniforms.cameraAndTime.xz) * 0.022);
+    float fog = exp(-length(in.worldPosition.xz - uniforms.cameraPosition.xz) * 0.022);
 
     float3 color = float3(0.012, 0.019, 0.032);
     color += (fineGrid * 0.025 + majorGrid * 0.065) * fog * float3(0.22, 0.5, 0.75);

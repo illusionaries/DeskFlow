@@ -1,6 +1,5 @@
 import Metal
 import MetalKit
-import QuartzCore
 import simd
 
 private struct WindowRenderUniforms {
@@ -12,7 +11,6 @@ private struct WindowRenderUniforms {
     var focused: Float
     var reflection: Float
     var reticleUV: SIMD2<Float>
-    var reticleVisible: Float
     var cornerRadius: Float
 }
 
@@ -26,7 +24,7 @@ private struct LabelRenderUniforms {
 
 private struct FloorRenderUniforms {
     var viewProjection: simd_float4x4
-    var cameraAndTime: SIMD4<Float>
+    var cameraPosition: SIMD3<Float>
     var parameters: SIMD4<Float>
     var viewportSize: SIMD2<Float>
 }
@@ -161,42 +159,14 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
                                   target: MTLTexture,
                                   depth: MTLTexture,
                                   viewProjection: simd_float4x4) {
-        let descriptor = MTLRenderPassDescriptor()
-        descriptor.colorAttachments[0].texture = target
-        descriptor.colorAttachments[0].loadAction = .clear
-        descriptor.colorAttachments[0].storeAction = .store
-        descriptor.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 0)
-        descriptor.depthAttachment.texture = depth
-        descriptor.depthAttachment.loadAction = .clear
-        descriptor.depthAttachment.storeAction = .dontCare
-        descriptor.depthAttachment.clearDepth = 1
-        guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: descriptor) else { return }
+        guard let encoder = makeSceneEncoder(
+            commandBuffer: commandBuffer, target: target, depth: depth, clearColor: MTLClearColorMake(0, 0, 0, 0)
+        ) else { return }
         encoder.label = "Planar reflection"
-        encoder.setRenderPipelineState(windowPipeline)
-        encoder.setDepthStencilState(depthState)
-        encoder.setCullMode(.none)
         var mirror = matrix_identity_float4x4
         mirror.columns.1.y = -1
         mirror.columns.3.y = -4.5 + floorOffset * 2
-        for node in scene.nodes {
-            var uniforms = windowUniforms(for: node, viewProjection: viewProjection, reflection: true)
-            uniforms.model = mirror * uniforms.model
-            encoder.setVertexBytes(&uniforms, length: MemoryLayout<WindowRenderUniforms>.stride, index: 0)
-            encoder.setFragmentBytes(&uniforms, length: MemoryLayout<WindowRenderUniforms>.stride, index: 0)
-            encoder.setFragmentTexture(node.texture ?? placeholderTexture, index: 0)
-            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
-        }
-        encoder.setRenderPipelineState(labelPipeline)
-        encoder.setDepthStencilState(labelDepthState)
-        for node in scene.nodes {
-            guard let labelTexture = node.labelTexture else { continue }
-            var uniforms = labelUniforms(for: node, viewProjection: viewProjection, reflection: true)
-            uniforms.model = mirror * uniforms.model
-            encoder.setVertexBytes(&uniforms, length: MemoryLayout<LabelRenderUniforms>.stride, index: 0)
-            encoder.setFragmentBytes(&uniforms, length: MemoryLayout<LabelRenderUniforms>.stride, index: 0)
-            encoder.setFragmentTexture(labelTexture, index: 0)
-            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
-        }
+        drawWindows(scene.nodes, encoder: encoder, viewProjection: viewProjection, mirror: mirror)
         encoder.endEncoding()
     }
 
@@ -205,24 +175,17 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
                                  reflection: MTLTexture,
                                  depth: MTLTexture,
                                  viewProjection: simd_float4x4) {
-        let descriptor = MTLRenderPassDescriptor()
-        descriptor.colorAttachments[0].texture = target
-        descriptor.colorAttachments[0].loadAction = .clear
-        descriptor.colorAttachments[0].storeAction = .store
-        descriptor.colorAttachments[0].clearColor = MTLClearColorMake(0.004, 0.007, 0.016, 1)
-        descriptor.depthAttachment.texture = depth
-        descriptor.depthAttachment.loadAction = .clear
-        descriptor.depthAttachment.storeAction = .dontCare
-        descriptor.depthAttachment.clearDepth = 1
-        guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: descriptor) else { return }
+        guard let encoder = makeSceneEncoder(
+            commandBuffer: commandBuffer, target: target, depth: depth,
+            clearColor: MTLClearColorMake(0.004, 0.007, 0.016, 1)
+        ) else { return }
         encoder.label = "Main spatial scene"
         encoder.setDepthStencilState(depthState)
-        encoder.setCullMode(.none)
-
         encoder.setRenderPipelineState(floorPipeline)
+        let cameraPosition = camera.position
         var floorUniforms = FloorRenderUniforms(
             viewProjection: viewProjection,
-            cameraAndTime: SIMD4<Float>(camera.position, Float(CACurrentMediaTime())),
+            cameraPosition: cameraPosition,
             parameters: SIMD4<Float>(reflectionsEnabled ? 1 : 0, floorOffset, 0, 0),
             viewportSize: SIMD2<Float>(Float(target.width), Float(target.height))
         )
@@ -231,12 +194,47 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         encoder.setFragmentTexture(reflection, index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
 
-        encoder.setRenderPipelineState(windowPipeline)
         let sortedNodes = scene.nodes.sorted {
-            simd_distance($0.position, camera.position) > simd_distance($1.position, camera.position)
+            simd_distance($0.position, cameraPosition) > simd_distance($1.position, cameraPosition)
         }
-        for node in sortedNodes {
-            var uniforms = windowUniforms(for: node, viewProjection: viewProjection, reflection: false)
+        drawWindows(sortedNodes, encoder: encoder, viewProjection: viewProjection)
+        encoder.endEncoding()
+    }
+
+    private func makeSceneEncoder(
+        commandBuffer: MTLCommandBuffer,
+        target: MTLTexture,
+        depth: MTLTexture,
+        clearColor: MTLClearColor
+    ) -> MTLRenderCommandEncoder? {
+        let descriptor = MTLRenderPassDescriptor()
+        descriptor.colorAttachments[0].texture = target
+        descriptor.colorAttachments[0].loadAction = .clear
+        descriptor.colorAttachments[0].storeAction = .store
+        descriptor.colorAttachments[0].clearColor = clearColor
+        descriptor.depthAttachment.texture = depth
+        descriptor.depthAttachment.loadAction = .clear
+        descriptor.depthAttachment.storeAction = .dontCare
+        descriptor.depthAttachment.clearDepth = 1
+        guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: descriptor) else { return nil }
+        encoder.setCullMode(.none)
+        return encoder
+    }
+
+    private func drawWindows(
+        _ nodes: [SpatialWindowNode],
+        encoder: MTLRenderCommandEncoder,
+        viewProjection: simd_float4x4,
+        mirror: simd_float4x4? = nil
+    ) {
+        let reflection = mirror != nil
+        encoder.setRenderPipelineState(windowPipeline)
+        encoder.setDepthStencilState(depthState)
+        for node in nodes {
+            var uniforms = windowUniforms(for: node, viewProjection: viewProjection, reflection: reflection)
+            if let mirror {
+                uniforms.model = mirror * uniforms.model
+            }
             encoder.setVertexBytes(&uniforms, length: MemoryLayout<WindowRenderUniforms>.stride, index: 0)
             encoder.setFragmentBytes(&uniforms, length: MemoryLayout<WindowRenderUniforms>.stride, index: 0)
             encoder.setFragmentTexture(node.texture ?? placeholderTexture, index: 0)
@@ -244,15 +242,17 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
         }
         encoder.setRenderPipelineState(labelPipeline)
         encoder.setDepthStencilState(labelDepthState)
-        for node in sortedNodes {
+        for node in nodes {
             guard let labelTexture = node.labelTexture else { continue }
-            var uniforms = labelUniforms(for: node, viewProjection: viewProjection, reflection: false)
+            var uniforms = labelUniforms(for: node, viewProjection: viewProjection, reflection: reflection)
+            if let mirror {
+                uniforms.model = mirror * uniforms.model
+            }
             encoder.setVertexBytes(&uniforms, length: MemoryLayout<LabelRenderUniforms>.stride, index: 0)
             encoder.setFragmentBytes(&uniforms, length: MemoryLayout<LabelRenderUniforms>.stride, index: 0)
             encoder.setFragmentTexture(labelTexture, index: 0)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
         }
-        encoder.endEncoding()
     }
 
     private func labelUniforms(for node: SpatialWindowNode, viewProjection: simd_float4x4, reflection: Bool) -> LabelRenderUniforms {
@@ -276,17 +276,17 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private func windowUniforms(for node: SpatialWindowNode,
                                 viewProjection: simd_float4x4,
                                 reflection: Bool) -> WindowRenderUniforms {
-        let focused = scene.focusedWindowID == nil || node.isFocused
+        let focused = scene.focusedWindowID == nil || scene.focusedWindowID == node.id
+        let reticle = reflection ? nil : node.reticleUV
         return WindowRenderUniforms(
             viewProjection: viewProjection,
             model: node.modelMatrix,
             size: SIMD2<Float>(node.width, node.height),
             opacity: node.opacity,
-            hovered: node.isHovered && !reflection ? 1 : 0,
+            hovered: reticle == nil ? 0 : 1,
             focused: focused ? 1 : 0,
             reflection: reflection ? 1 : 0,
-            reticleUV: node.reticleUV,
-            reticleVisible: node.showsReticle && !reflection ? 1 : 0,
+            reticleUV: reticle ?? .zero,
             cornerRadius: 0.035
         )
     }

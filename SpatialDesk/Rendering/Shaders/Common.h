@@ -16,7 +16,6 @@ typedef struct {
     float focused;
     float reflection;
     vector_float2 reticleUV;
-    float reticleVisible;
     float cornerRadius;
 } WindowUniforms;
 
@@ -30,7 +29,7 @@ typedef struct {
 
 typedef struct {
     matrix_float4x4 viewProjection;
-    vector_float4 cameraAndTime;
+    vector_float3 cameraPosition;
     vector_float4 parameters;
     vector_float2 viewportSize;
 } FloorUniforms;

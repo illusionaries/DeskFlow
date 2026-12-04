@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 import simd
 
@@ -49,26 +48,10 @@ final class CameraController {
         desiredDistance = min(max(desiredDistance * exp(delta * 0.08), 2.2), 40)
     }
 
-    func fly(to node: SpatialWindowNode) {
-        desiredTarget = node.targetPosition
-        desiredYaw = atan2(node.targetQuaternion.act(simd_float3(0, 0, 1)).x,
-                           node.targetQuaternion.act(simd_float3(0, 0, 1)).z)
-        desiredPitch = 0
-        let visibleHeight = node.height * node.targetScale / 0.82
-        desiredDistance = visibleHeight / (2 * tan(fieldOfView * 0.5))
-    }
-
-    func reset() {
+    func reset(pitch: Float = 0.08) {
         desiredTarget = .zero
         desiredYaw = 0
-        desiredPitch = 0.08
-        desiredDistance = 12
-    }
-
-    func faceFront() {
-        desiredTarget = .zero
-        desiredYaw = 0
-        desiredPitch = 0
+        desiredPitch = pitch
         desiredDistance = 12
     }
 

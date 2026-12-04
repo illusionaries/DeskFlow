@@ -2,24 +2,28 @@
 
 using namespace metal;
 
-struct WindowVertexOut {
+struct QuadVertexOut {
     float4 position [[position]];
     float2 uv;
 };
 
-vertex WindowVertexOut windowVertex(uint vertexID [[vertex_id]], constant WindowUniforms &uniforms [[buffer(0)]]) {
+static QuadVertexOut projectQuadVertex(uint vertexID, float2 size, float4x4 viewProjection, float4x4 model) {
     const float2 vertices[6] = {
         float2(-0.5, -0.5), float2(0.5, -0.5), float2(-0.5, 0.5),
         float2(-0.5, 0.5), float2(0.5, -0.5), float2(0.5, 0.5)
     };
-    float2 local = vertices[vertexID] * uniforms.size;
-    WindowVertexOut out;
-    out.position = uniforms.viewProjection * uniforms.model * float4(local, 0.0, 1.0);
+    float2 local = vertices[vertexID] * size;
+    QuadVertexOut out;
+    out.position = viewProjection * model * float4(local, 0.0, 1.0);
     out.uv = float2(vertices[vertexID].x + 0.5, 0.5 - vertices[vertexID].y);
     return out;
 }
 
-fragment float4 windowFragment(WindowVertexOut in [[stage_in]],
+vertex QuadVertexOut windowVertex(uint vertexID [[vertex_id]], constant WindowUniforms &uniforms [[buffer(0)]]) {
+    return projectQuadVertex(vertexID, uniforms.size, uniforms.viewProjection, uniforms.model);
+}
+
+fragment float4 windowFragment(QuadVertexOut in [[stage_in]],
                                constant WindowUniforms &uniforms [[buffer(0)]],
                                texture2d<float> content [[texture(0)]]) {
     constexpr sampler contentSampler(filter::linear, address::clamp_to_edge);
@@ -43,7 +47,7 @@ fragment float4 windowFragment(WindowVertexOut in [[stage_in]],
     color += border * float3(0.18, 0.25, 0.34);
     color += uniforms.hovered * smoothstep(-0.018, -0.002, distance) * float3(0.12, 0.55, 0.9);
 
-    if (uniforms.reticleVisible > 0.5) {
+    if (uniforms.hovered > 0.5) {
         float reticleDistance = length((in.uv - uniforms.reticleUV) * float2(aspect, 1.0));
         float glow = exp(-reticleDistance * 150.0) * 0.8;
         float ring = 1.0 - smoothstep(0.002, 0.006, abs(reticleDistance - 0.012));
@@ -57,23 +61,11 @@ fragment float4 windowFragment(WindowVertexOut in [[stage_in]],
     return float4(color, sampled.a * alpha * uniforms.opacity);
 }
 
-struct LabelVertexOut {
-    float4 position [[position]];
-    float2 uv;
-};
-
-vertex LabelVertexOut labelVertex(uint vertexID [[vertex_id]], constant LabelUniforms &uniforms [[buffer(0)]]) {
-    const float2 vertices[6] = {
-        float2(-0.5, -0.5), float2(0.5, -0.5), float2(-0.5, 0.5),
-        float2(-0.5, 0.5), float2(0.5, -0.5), float2(0.5, 0.5)
-    };
-    LabelVertexOut out;
-    out.position = uniforms.viewProjection * uniforms.model * float4(vertices[vertexID] * uniforms.size, 0.0, 1.0);
-    out.uv = float2(vertices[vertexID].x + 0.5, 0.5 - vertices[vertexID].y);
-    return out;
+vertex QuadVertexOut labelVertex(uint vertexID [[vertex_id]], constant LabelUniforms &uniforms [[buffer(0)]]) {
+    return projectQuadVertex(vertexID, uniforms.size, uniforms.viewProjection, uniforms.model);
 }
 
-fragment float4 labelFragment(LabelVertexOut in [[stage_in]],
+fragment float4 labelFragment(QuadVertexOut in [[stage_in]],
                               constant LabelUniforms &uniforms [[buffer(0)]],
                               texture2d<float> content [[texture(0)]]) {
     constexpr sampler contentSampler(filter::linear, address::clamp_to_edge);

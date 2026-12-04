@@ -1,11 +1,10 @@
 import CoreGraphics
 import Metal
-import OSLog
-import QuartzCore
+import Foundation
 import simd
 import os
 
-struct WindowDescriptor: Equatable {
+struct WindowDescriptor {
     let id: CGWindowID
     let title: String
     let processID: pid_t
@@ -29,15 +28,9 @@ final class SpatialWindowNode: Identifiable {
     var height: Float = 2
     var targetWidth: Float = 3
     var targetHeight: Float = 2
-    var flatPosition = simd_float3.zero
-    var flatWidth: Float = 3
-    var flatHeight: Float = 2
     var opacity: Float = 1
     var targetOpacity: Float = 1
-    var isHovered = false
-    var isFocused = false
-    var reticleUV = SIMD2<Float>(repeating: 0.5)
-    var showsReticle = false
+    var reticleUV: SIMD2<Float>?
     var labelTexture: MTLTexture?
     var labelSignature: String?
 
@@ -48,9 +41,6 @@ final class SpatialWindowNode: Identifiable {
         title = descriptor.title
         processID = descriptor.processID
         originalQuartzFrame = descriptor.frame
-        let aspect = Float(descriptor.frame.width / max(descriptor.frame.height, 1))
-        height = 2.6
-        width = height * aspect
     }
 
     var texture: MTLTexture? {
@@ -60,19 +50,12 @@ final class SpatialWindowNode: Identifiable {
 
     var modelMatrix: simd_float4x4 {
         let rotation = simd_float4x4(quaternion)
-        let scaled = simd_float4x4(columns: (
+        return simd_float4x4(columns: (
             rotation.columns.0 * scale,
             rotation.columns.1 * scale,
             rotation.columns.2 * scale,
-            SIMD4<Float>(0, 0, 0, 1)
+            SIMD4<Float>(position, 1)
         ))
-        var matrix = scaled
-        matrix.columns.3 = SIMD4<Float>(position, 1)
-        return matrix
-    }
-
-    var normal: simd_float3 {
-        simd_normalize(quaternion.act(simd_float3(0, 0, 1)))
     }
 
     func update(deltaTime: Float) {

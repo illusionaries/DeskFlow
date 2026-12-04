@@ -162,23 +162,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     }
 
     func showPermissions() {
-        if let permissionsWindow {
-            permissionsWindow.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
-            return
+        if permissionsWindow == nil {
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 440, height: 550),
+                styleMask: [.titled, .closable],
+                backing: .buffered,
+                defer: false
+            )
+            window.title = "SpatialDesk Permissions"
+            window.isReleasedWhenClosed = false
+            window.contentView = NSHostingView(rootView: PermissionsView().environmentObject(self))
+            window.center()
+            permissionsWindow = window
         }
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 440, height: 550),
-            styleMask: [.titled, .closable],
-            backing: .buffered,
-            defer: false
-        )
-        window.title = "SpatialDesk Permissions"
-        window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: PermissionsView().environmentObject(self))
-        window.center()
-        permissionsWindow = window
-        window.makeKeyAndOrderFront(nil)
+        permissionsWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
 
@@ -210,7 +207,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         gestureController?.setSpatialActive(false)
         if let node {
             renderer?.lowerFloorForExit()
-            renderer?.camera.faceFront()
+            renderer?.camera.reset(pitch: 0)
             scene.prepareForActivation(
                 id: node.id,
                 screenFrame: overlayWindow?.frame ?? NSScreen.main?.frame ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
@@ -231,7 +228,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     }
 
     private func switchToWindow(_ node: SpatialWindowNode) {
-        scene.focus(id: node.id)
         leaveSpatialMode(selecting: node)
         WindowActivator.activate(node)
     }
@@ -324,7 +320,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     }
 
     private func hit(at point: CGPoint) -> RayHit? {
-        guard let inputView, let ray = Raycaster.ray(at: point, viewSize: inputView.bounds.size, camera: renderer!.camera) else { return nil }
+        guard let inputView, let renderer,
+              let ray = Raycaster.ray(at: point, viewSize: inputView.bounds.size, camera: renderer.camera) else { return nil }
         return Raycaster.hitTest(ray: ray, nodes: scene.nodes)
     }
 

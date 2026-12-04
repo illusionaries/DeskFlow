@@ -9,7 +9,6 @@ struct SpatialRay {
 struct RayHit {
     var node: SpatialWindowNode
     var uv: SIMD2<Float>
-    var localPoint: simd_float3
     var distance: Float
 }
 
@@ -36,7 +35,8 @@ enum Raycaster {
     static func hitTest(ray: SpatialRay, nodes: [SpatialWindowNode]) -> RayHit? {
         var closest: RayHit?
         for node in nodes {
-            let inverseModel = node.modelMatrix.inverse
+            let model = node.modelMatrix
+            let inverseModel = model.inverse
             let localOrigin4 = inverseModel * SIMD4<Float>(ray.origin, 1)
             let localDirection4 = inverseModel * SIMD4<Float>(ray.direction, 0)
             let localOrigin = localOrigin4.xyz
@@ -47,7 +47,7 @@ enum Raycaster {
             let localPoint = localOrigin + localDirection * t
             guard abs(localPoint.x) <= node.width * 0.5,
                   abs(localPoint.y) <= node.height * 0.5 else { continue }
-            let worldPoint4 = node.modelMatrix * SIMD4<Float>(localPoint, 1)
+            let worldPoint4 = model * SIMD4<Float>(localPoint, 1)
             let distance = simd_distance(ray.origin, worldPoint4.xyz)
             guard distance < (closest?.distance ?? .greatestFiniteMagnitude) else { continue }
             closest = RayHit(
@@ -56,7 +56,6 @@ enum Raycaster {
                     localPoint.x / node.width + 0.5,
                     0.5 - localPoint.y / node.height
                 ),
-                localPoint: localPoint,
                 distance: distance
             )
         }

@@ -52,13 +52,12 @@ final class MLXHandClassifier {
 
     func classify(features: [Float]) throws -> HandProbabilities {
         guard features.count == featureCount else { throw ClassifierError.invalidModel }
-        return try Device.withDefaultDevice(.gpu) {
+        return Device.withDefaultDevice(.gpu) {
             let input = MLXArray(features, [1, featureCount])
             let hidden = relu(first(input))
             let embedding = relu(second(hidden))
             let probabilities = softmax(output(embedding), axis: -1)
             return HandProbabilities(
-                other: probabilities[0, 0].item(),
                 openPalm: probabilities[0, 1].item(),
                 raisedPalm: probabilities[0, 2].item(),
                 fist: probabilities[0, 3].item()

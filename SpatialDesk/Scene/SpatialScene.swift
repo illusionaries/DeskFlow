@@ -6,12 +6,10 @@ import simd
 final class SpatialScene {
     private(set) var nodes: [SpatialWindowNode] = []
     private var nodesByID: [CGWindowID: SpatialWindowNode] = [:]
-    private var poses: [CGWindowID: SpatialPose] = [:]
-    private(set) var selectedIndex = 0
-
-    var isActive = false
-    var focusedWindowID: CGWindowID?
-    var screenFrame = CGRect(x: 0, y: 0, width: 1440, height: 900)
+    private var selectedIndex = 0
+    private var isActive = false
+    private(set) var focusedWindowID: CGWindowID?
+    private var screenFrame = CGRect(x: 0, y: 0, width: 1440, height: 900)
     private var lastUpdate = CACurrentMediaTime()
 
     var selectedNode: SpatialWindowNode? {
@@ -21,10 +19,8 @@ final class SpatialScene {
 
     func synchronize(descriptors: [WindowDescriptor]) {
         let validIDs = Set(descriptors.map(\.id))
-        let previousOrder = nodes.map(\.id).filter { validIDs.contains($0) }
-        let previousIDs = Set(previousOrder)
+        nodes.removeAll { !validIDs.contains($0.id) }
         nodesByID = nodesByID.filter { validIDs.contains($0.key) }
-        poses = poses.filter { validIDs.contains($0.key) }
 
         for descriptor in descriptors {
             if let node = nodesByID[descriptor.id] {
@@ -32,20 +28,17 @@ final class SpatialScene {
                 node.originalQuartzFrame = descriptor.frame
             } else {
                 let node = SpatialWindowNode(descriptor: descriptor)
-                nodesByID[descriptor.id] = node
-                configureFlatPose(for: node)
-                node.position = node.flatPosition
-                node.targetPosition = node.flatPosition
-                node.width = node.flatWidth
-                node.height = node.flatHeight
-                node.targetWidth = node.flatWidth
-                node.targetHeight = node.flatHeight
+                let flat = flatGeometry(for: node)
+                node.position = flat.position
+                node.targetPosition = flat.position
+                node.width = flat.width
+                node.height = flat.height
+                node.targetWidth = flat.width
+                node.targetHeight = flat.height
+                nodes.append(node)
+                nodesByID[node.id] = node
             }
         }
-        let descriptorsByID = Dictionary(uniqueKeysWithValues: descriptors.map { ($0.id, $0) })
-        let orderedDescriptors = previousOrder.compactMap { descriptorsByID[$0] } +
-            descriptors.filter { !previousIDs.contains($0.id) }
-        nodes = orderedDescriptors.compactMap { nodesByID[$0.id] }
         selectedIndex = min(selectedIndex, max(nodes.count - 1, 0))
         applyLayout()
     }
@@ -56,12 +49,12 @@ final class SpatialScene {
         selectedIndex = min(selectedIndex, max(nodes.count - 1, 0))
         lastUpdate = CACurrentMediaTime()
         for node in nodes {
-            configureFlatPose(for: node)
-            node.position = node.flatPosition
+            let flat = flatGeometry(for: node)
+            node.position = flat.position
             node.positionVelocity = .zero
             node.quaternion = simd_quatf(angle: 0, axis: simd_float3(0, 1, 0))
-            node.width = node.flatWidth
-            node.height = node.flatHeight
+            node.width = flat.width
+            node.height = flat.height
             node.opacity = 1
             node.targetOpacity = 1
         }
@@ -72,16 +65,14 @@ final class SpatialScene {
         isActive = false
         focusedWindowID = nil
         for node in nodes {
-            configureFlatPose(for: node)
-            node.targetPosition = node.flatPosition
+            let flat = flatGeometry(for: node)
+            node.targetPosition = flat.position
             node.targetQuaternion = simd_quatf(angle: 0, axis: simd_float3(0, 1, 0))
             node.targetScale = 1
-            node.targetWidth = node.flatWidth
-            node.targetHeight = node.flatHeight
+            node.targetWidth = flat.width
+            node.targetHeight = flat.height
             node.targetOpacity = 1
-            node.isFocused = false
-            node.isHovered = false
-            node.showsReticle = false
+            node.reticleUV = nil
         }
     }
 
@@ -106,7 +97,6 @@ final class SpatialScene {
                 node.targetWidth = width
                 node.targetHeight = height
                 node.targetOpacity = 1
-                node.isFocused = true
             } else {
                 var offset = node.position - selected.position
                 offset.z = 0
@@ -117,26 +107,22 @@ final class SpatialScene {
                 node.targetPosition = node.position + direction * 9 + simd_float3(0, 0, -3)
                 node.targetScale *= 0.75
                 node.targetOpacity = 0
-                node.isFocused = false
             }
         }
     }
 
-    func applyLayout() {
+    private func applyLayout() {
+        focusedWindowID = selectedNode?.id
+        guard isActive else { return }
         for (index, node) in nodes.enumerated() {
             let aspect = Float(node.originalQuartzFrame.width / max(node.originalQuartzFrame.height, 1))
             let pose = LayoutEngine.pose(at: index, selectedIndex: selectedIndex, aspect: aspect)
-            poses[node.id] = pose
-            if isActive {
-                node.targetPosition = pose.position
-                node.targetQuaternion = pose.quaternion
-                node.targetScale = pose.scale
-                node.targetWidth = pose.width
-                node.targetHeight = pose.height
-            }
-            node.isFocused = index == selectedIndex
+            node.targetPosition = pose.position
+            node.targetQuaternion = pose.quaternion
+            node.targetScale = pose.scale
+            node.targetWidth = pose.width
+            node.targetHeight = pose.height
         }
-        focusedWindowID = selectedNode?.id
     }
 
     func selectNext(direction: Int) {
@@ -159,37 +145,24 @@ final class SpatialScene {
     }
 
     func clearHover() {
-        nodes.forEach {
-            $0.isHovered = false
-            $0.showsReticle = false
-        }
+        nodes.forEach { $0.reticleUV = nil }
     }
 
-    func hover(id: CGWindowID?, uv: SIMD2<Float>) {
+    func hover(id: CGWindowID, uv: SIMD2<Float>) {
         clearHover()
-        guard let id, let node = nodesByID[id] else { return }
-        node.isHovered = true
-        node.reticleUV = uv
-        node.showsReticle = true
+        nodesByID[id]?.reticleUV = uv
     }
 
-    func focus(id: CGWindowID) {
-        focusedWindowID = id
-        nodes.forEach { $0.isFocused = $0.id == id }
-    }
-
-    private func configureFlatPose(for node: SpatialWindowNode) {
+    private func flatGeometry(for node: SpatialWindowNode) -> (position: simd_float3, width: Float, height: Float) {
         let height: Float = 10
         let width = height * Float(screenFrame.width / max(screenFrame.height, 1))
         let frame = node.originalQuartzFrame
         let midX = (frame.midX - screenFrame.minX) / max(screenFrame.width, 1)
         let midY = (frame.midY - screenFrame.minY) / max(screenFrame.height, 1)
-        node.flatPosition = simd_float3(
-            (Float(midX) - 0.5) * width,
-            (0.5 - Float(midY)) * height,
-            0
+        return (
+            position: simd_float3((Float(midX) - 0.5) * width, (0.5 - Float(midY)) * height, 0),
+            width: Float(frame.width / max(screenFrame.width, 1)) * width,
+            height: Float(frame.height / max(screenFrame.height, 1)) * height
         )
-        node.flatWidth = Float(frame.width / max(screenFrame.width, 1)) * width
-        node.flatHeight = Float(frame.height / max(screenFrame.height, 1)) * height
     }
 }

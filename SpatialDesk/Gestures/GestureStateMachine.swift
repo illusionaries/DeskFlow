@@ -2,7 +2,6 @@ import CoreGraphics
 import Foundation
 
 struct HandProbabilities {
-    let other: Float
     let openPalm: Float
     let raisedPalm: Float
     let fist: Float
