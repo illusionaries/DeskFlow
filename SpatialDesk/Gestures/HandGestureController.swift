@@ -89,7 +89,7 @@ private final class CameraGestureEngine: NSObject, AVCaptureVideoDataOutputSampl
 
     func setSpatialActive(_ active: Bool) {
         sessionQueue.async { [self] in
-            stateMachine.setSpatialActive(active, timestamp: CACurrentMediaTime())
+            stateMachine.setSpatialActive(active)
             publishStatus(active ? "Swipe left or right" : "Raise an open palm to enter")
         }
     }
@@ -110,14 +110,14 @@ private final class CameraGestureEngine: NSObject, AVCaptureVideoDataOutputSampl
                 let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: .up)
                 try handler.perform([request])
                 let observation = try request.results?.first.flatMap {
-                    try makeObservation(from: $0, timestamp: now, classifier: classifier)
+                    try makeObservation(
+                        from: $0, timestamp: now, mirrored: connection.isVideoMirrored, classifier: classifier
+                    )
                 }
                 if observation != nil {
                     lastHandTime = now
                 } else if now - lastHandTime < 0.28 {
                     return
-                } else {
-                    _ = stateMachine.process(nil)
                 }
                 if let event = stateMachine.process(observation) {
                     handle(event)
@@ -172,6 +172,7 @@ private final class CameraGestureEngine: NSObject, AVCaptureVideoDataOutputSampl
     private func makeObservation(
         from observation: VNHumanHandPoseObservation,
         timestamp: CFTimeInterval,
+        mirrored: Bool,
         classifier: MLXHandClassifier
     ) throws -> HandObservation? {
         let jointNames: [VNHumanHandPoseObservation.JointName] = [
@@ -182,13 +183,24 @@ private final class CameraGestureEngine: NSObject, AVCaptureVideoDataOutputSampl
             .ringMCP, .ringPIP, .ringDIP, .ringTip,
             .littleMCP, .littlePIP, .littleDIP, .littleTip
         ]
-        let points = try jointNames.map { try observation.recognizedPoint($0) }
-        guard points.allSatisfy({ $0.confidence >= 0.25 }) else { return nil }
-        let locations = points.map(\.location)
-        let wrist = locations[0]
-        let middleMCP = locations[9]
+        let points = try observation.recognizedPoints(.all)
+        guard let wristPoint = points[.wrist], wristPoint.confidence >= 0.25,
+              let middlePoint = points[.middleMCP], middlePoint.confidence >= 0.25 else { return nil }
+        let wrist = wristPoint.location
+        let middleMCP = middlePoint.location
         let handScale = distance(wrist, middleMCP)
         guard handScale > 0.025 else { return nil }
+
+        // Palm landmarks stay steadier than fingertips during a swipe.
+        let palmCenter = (wrist + middleMCP) / 2
+        let center = CGPoint(x: mirrored ? palmCenter.x : 1 - palmCenter.x, y: palmCenter.y)
+        let locations = jointNames.compactMap { name in
+            points[name].flatMap { $0.confidence >= 0.25 ? $0.location : nil }
+        }
+        guard locations.count == jointNames.count else {
+            guard stateMachine.isSpatialActive else { return nil }
+            return HandObservation(center: center, palmLength: handScale, probabilities: nil, timestamp: timestamp)
+        }
 
         let mcpIndices = [5, 9, 13, 17]
         let tipIndices = [8, 12, 16, 20]
@@ -207,16 +219,21 @@ private final class CameraGestureEngine: NSObject, AVCaptureVideoDataOutputSampl
         let spread = zip(tipIndices, tipIndices.dropFirst()).reduce(CGFloat(0)) {
             $0 + distance(locations[$1.0], locations[$1.1])
         } / (3 * handScale)
-        let center = locations.reduce(CGPoint.zero) { $0 + $1 } / CGFloat(locations.count)
+        let centerY = locations.reduce(CGFloat.zero) { $0 + $1.y } / CGFloat(locations.count)
         let features = (extensions + alignments + [
             (thumbRatio - 1.2) / 0.7,
             fingersUp / 2.5,
             spread / 1.2,
-            center.y * 2 - 1,
-            center.x * 2 - 1,
+            centerY * 2 - 1,
+            0, // Use the training range's midpoint for the horizontal feature.
             handScale * 4
         ]).map(Float.init)
-        return HandObservation(center: center, probabilities: try classifier.classify(features: features), timestamp: timestamp)
+        return HandObservation(
+            center: center,
+            palmLength: handScale,
+            probabilities: try classifier.classify(features: features),
+            timestamp: timestamp
+        )
     }
 
     private func handle(_ event: GestureEvent) {
@@ -236,14 +253,15 @@ private final class CameraGestureEngine: NSObject, AVCaptureVideoDataOutputSampl
             publishStatus("Searching for a hand · MLX GPU")
             return
         }
+        guard let probabilities = observation.probabilities else { return }
         if stateMachine.isSpatialActive {
-            if observation.probabilities.fist > 0.72 {
+            if probabilities.fist > 0.72 {
                 publishStatus("Hold fist to select")
             } else {
-                publishStatus(observation.probabilities.usablePalm > 0.72 ? "Swipe to browse · Fist to select" : "Show an open palm or fist")
+                publishStatus(probabilities.usablePalm > 0.72 ? "Swipe to browse · Fist to select" : "Show an open palm or fist")
             }
         } else {
-            publishStatus(observation.probabilities.raisedPalm > 0.58 ? "Hold to enter Cover Flow" : "Raise an open palm to enter")
+            publishStatus(probabilities.raisedPalm > 0.58 ? "Hold to enter Cover Flow" : "Raise an open palm to enter")
         }
     }
 

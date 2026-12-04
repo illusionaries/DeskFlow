@@ -18,34 +18,23 @@ enum GestureEvent {
 
 struct HandObservation {
     let center: CGPoint
-    let probabilities: HandProbabilities
+    let palmLength: CGFloat
+    let probabilities: HandProbabilities?
     let timestamp: CFTimeInterval
 }
 
 struct GestureStateMachine {
-    private struct Position {
-        let point: CGPoint
-        let timestamp: CFTimeInterval
-    }
-
     private var raisedSince: CFTimeInterval?
     private var loweredSince: CFTimeInterval?
     private var fistSince: CFTimeInterval?
-    private var positions: [Position] = []
-    private var lastSwipe = CFTimeInterval(0)
-    private var lastSwipeDirection = 0
-    private var activatedAt = CFTimeInterval(0)
+    private var swipe = SwipeTracker()
     private var entryArmed = true
     private(set) var isSpatialActive = false
 
-    mutating func setSpatialActive(_ active: Bool, timestamp: CFTimeInterval) {
+    mutating func setSpatialActive(_ active: Bool) {
         isSpatialActive = active
-        raisedSince = nil
-        loweredSince = nil
-        fistSince = nil
-        positions.removeAll()
+        reset()
         if active {
-            activatedAt = timestamp
             entryArmed = false
         }
     }
@@ -54,27 +43,22 @@ struct GestureStateMachine {
         raisedSince = nil
         loweredSince = nil
         fistSince = nil
-        positions.removeAll()
+        swipe = SwipeTracker()
     }
 
     mutating func process(_ observation: HandObservation?) -> GestureEvent? {
         guard let observation else {
-            raisedSince = nil
-            loweredSince = nil
-            fistSince = nil
-            positions.removeAll()
+            reset()
             entryArmed = true
             return nil
         }
         let now = observation.timestamp
-        let palmProbability = observation.probabilities.usablePalm
-
         if isSpatialActive {
-            return processActiveGesture(observation, palmProbability: palmProbability, now: now)
+            return processActiveGesture(observation)
         }
 
-        positions.removeAll()
-        if observation.probabilities.raisedPalm < 0.2 {
+        guard let probabilities = observation.probabilities else { return nil }
+        if probabilities.raisedPalm < 0.2 {
             if loweredSince == nil {
                 loweredSince = now
             }
@@ -85,7 +69,7 @@ struct GestureStateMachine {
             loweredSince = nil
         }
         guard entryArmed else { return nil }
-        guard observation.probabilities.raisedPalm > 0.58, palmProbability > 0.85 else {
+        guard probabilities.raisedPalm > 0.58, probabilities.usablePalm > 0.85 else {
             raisedSince = nil
             return nil
         }
@@ -98,13 +82,10 @@ struct GestureStateMachine {
         return .enter
     }
 
-    private mutating func processActiveGesture(
-        _ observation: HandObservation,
-        palmProbability: Float,
-        now: CFTimeInterval
-    ) -> GestureEvent? {
-        if observation.probabilities.fist > 0.72 {
-            positions.removeAll()
+    private mutating func processActiveGesture(_ observation: HandObservation) -> GestureEvent? {
+        let now = observation.timestamp
+        if (observation.probabilities?.fist ?? 0) > 0.72 {
+            swipe = SwipeTracker()
             if fistSince == nil {
                 fistSince = now
             }
@@ -113,32 +94,66 @@ struct GestureStateMachine {
             return .select
         }
         fistSince = nil
-        guard palmProbability > 0.72 else {
+        return swipe.process(observation)
+    }
+}
+
+private struct SwipeTracker {
+    private struct Position {
+        let point: CGPoint
+        let timestamp: CFTimeInterval
+    }
+
+    private let trackingGrace: CFTimeInterval = 0.16
+    private var lastOpenPalm: CFTimeInterval?
+    private var lastSampleTime: CFTimeInterval?
+    private var positions: [Position] = []
+    private var settlingFrom: Position?
+
+    mutating func process(_ observation: HandObservation) -> GestureEvent? {
+        let now = observation.timestamp
+        if let lastSampleTime, now - lastSampleTime > trackingGrace {
+            self = SwipeTracker()
+        }
+        if (observation.probabilities?.usablePalm ?? 0) > 0.72 {
+            lastOpenPalm = now
+        }
+        guard let lastOpenPalm, now - lastOpenPalm <= trackingGrace else {
+            self = SwipeTracker()
+            return nil
+        }
+        lastSampleTime = now
+
+        let current = Position(point: observation.center, timestamp: now)
+        if let settlingFrom {
+            // Require a pause between strokes so continuing motion or a quick return does not browse twice.
+            if abs(current.point.x - settlingFrom.point.x) > 0.025 {
+                self.settlingFrom = current
+                return nil
+            }
+            guard now - settlingFrom.timestamp >= 0.14 else { return nil }
+            self.settlingFrom = nil
+        }
+
+        positions.append(current)
+        positions.removeAll { now - $0.timestamp > 0.32 }
+        guard positions.count >= 3 else { return nil }
+
+        let minimumDistance = min(0.11, max(0.065, observation.palmLength))
+        // Start within the recent stroke, even when the hand was still just before moving.
+        for start in positions.dropLast(2).reversed() {
+            let duration = now - start.timestamp
+            let dx = current.point.x - start.point.x
+            let dy = current.point.y - start.point.y
+            guard duration >= 0.075,
+                  abs(dx) >= minimumDistance,
+                  abs(dx) / duration >= 0.30,
+                  abs(dx) > abs(dy) * 1.15 else { continue }
+
             positions.removeAll()
-            return nil
+            settlingFrom = current
+            return .swipe(direction: dx > 0 ? -1 : 1)
         }
-        positions.append(Position(point: observation.center, timestamp: now))
-        positions.removeAll { now - $0.timestamp > 0.5 }
-        guard now - activatedAt > 0.55, let first = positions.first else {
-            return nil
-        }
-        let duration = now - first.timestamp
-        guard duration >= 0.12 else { return nil }
-        let dx = observation.center.x - first.point.x
-        let dy = observation.center.y - first.point.y
-        let velocity = dx / duration
-        guard abs(dx) >= 0.14, abs(velocity) >= 0.55, abs(dx) > abs(dy) * 1.35 else {
-            return nil
-        }
-        let direction = dx > 0 ? -1 : 1
-        let cooldown = direction == lastSwipeDirection ? 0.65 : 0.22
-        guard now - lastSwipe > cooldown else {
-            positions.removeAll()
-            return nil
-        }
-        lastSwipe = now
-        lastSwipeDirection = direction
-        positions.removeAll()
-        return .swipe(direction: direction)
+        return nil
     }
 }

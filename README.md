@@ -85,7 +85,7 @@ The onboarding window reports permission states and opens the relevant system pr
 | `Option` + scroll | Dolly zoom |
 | Pinch | Dolly zoom |
 
-Enable **Camera Hand Gestures** in the menu before using gestures. Keep one hand visible with the palm facing the camera and fingers extended. Swipes are interpreted in the user's mirrored left/right direction. A short hold, movement threshold, cooldown, and re-arm delay suppress accidental repeated events. The viewing direction is mirrored so window motion follows your hand. The bottom HUD reports gesture status and toggles floor reflections and bloom.
+Enable **Camera Hand Gestures** in the menu before using gestures. Keep one hand visible with the palm facing the camera and fingers extended. Window motion follows your hand in the mirrored view. Pause briefly between swipes to browse one window at a time. The bottom HUD reports gesture status and toggles floor reflections and bloom.
 
 If another application has already registered `Option–Space`, SpatialDesk reports `Control–Option–Space` as the available shortcut.
 
