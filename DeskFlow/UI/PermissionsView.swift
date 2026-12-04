@@ -5,8 +5,14 @@ struct PermissionsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Label("DeskFlow", systemImage: "square.stack.3d.up.fill")
-                .font(.title2.weight(.semibold))
+            HStack(spacing: 12) {
+                Image(nsImage: NSApplication.shared.applicationIconImage)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 44, height: 44)
+                Text("DeskFlow")
+                    .font(.title2.weight(.semibold))
+            }
             Text("Arrange live windows in Cover Flow. Use the menu, a shortcut, or a raised-hand gesture to enter.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

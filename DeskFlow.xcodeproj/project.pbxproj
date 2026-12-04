@@ -23,6 +23,7 @@
 		8505A1100B34DF6284901F70 /* Raycaster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CF7DDD97D6547BCD826A7B2 /* Raycaster.swift */; };
 		862ADB125CD470E600DC43AF /* HandGestureModel.json in Resources */ = {isa = PBXBuildFile; fileRef = F96A751050074D370D06A76D /* HandGestureModel.json */; };
 		8D3E10CAAB00AFE1AAC54933 /* WindowLabelTexture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4239F502614009784EE6C501 /* WindowLabelTexture.swift */; };
+		95C090C2CCEAE1688E71939C /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 8D2CA6EB30FD488EA25DCAA7 /* AppIcon.icns */; };
 		9995AF197FC73E12B098CD86 /* WindowShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = E12E480EF320D899F821C8AE /* WindowShaders.metal */; };
 		9F6D6FE0FEC4A2C4DA6DBF76 /* HandGestureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D26A06EFD0C1709CC9942561 /* HandGestureController.swift */; };
 		A9D9C7C3E72DBAA8DA05B99E /* PermissionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34CB3CB50A1BC915D93E4BFC /* PermissionsView.swift */; };
@@ -50,6 +51,7 @@
 		6324BA493B9669B1AA62BED6 /* WindowActivator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowActivator.swift; sourceTree = "<group>"; };
 		746367DFD0C1F6E92CBF5638 /* MetalRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRenderer.swift; sourceTree = "<group>"; };
 		7ED390068E6FBA25EBCC1126 /* PostProcessPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostProcessPipeline.swift; sourceTree = "<group>"; };
+		8D2CA6EB30FD488EA25DCAA7 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		9CF7DDD97D6547BCD826A7B2 /* Raycaster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Raycaster.swift; sourceTree = "<group>"; };
 		9D147EF5E8E23A11B0C5D9AE /* CameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraController.swift; sourceTree = "<group>"; };
 		AA7F86F4DF250571992397DC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -157,6 +159,14 @@
 			path = Scene;
 			sourceTree = "<group>";
 		};
+		B31A1482C335403E3357F167 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8D2CA6EB30FD488EA25DCAA7 /* AppIcon.icns */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		F1675432C715E9962CE86FE2 /* UI */ = {
 			isa = PBXGroup;
 			children = (
@@ -177,6 +187,7 @@
 				2FE45B770769DD7882EBEA70 /* Gestures */,
 				2BF8A3D65473A0AA447C78B3 /* Interaction */,
 				91DA286FC009BF54A87FD1B9 /* Rendering */,
+				B31A1482C335403E3357F167 /* Resources */,
 				A78B5A5D1A9E77F21CA8BFA6 /* Scene */,
 				F1675432C715E9962CE86FE2 /* UI */,
 			);
@@ -248,6 +259,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				95C090C2CCEAE1688E71939C /* AppIcon.icns in Resources */,
 				862ADB125CD470E600DC43AF /* HandGestureModel.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
