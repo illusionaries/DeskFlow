@@ -92,6 +92,10 @@ If another application has already registered `Option–Space`, SpatialDesk repo
 
 The renderer uses an HDR scene pass, a mirrored window reflection pass, and a three-step Kawase bloom chain. The final composite uses the exact linear-to-sRGB transfer curve without applying filmic tone mapping to captured SDR window content. Window textures are swapped under a lock so capture callbacks do not block rendering.
 
+## Known Issues
+
+- Global hotkeys are unreliable on some setups. `Option–Space` may not trigger even when Carbon registration succeeds. Investigation is paused for now; use the SpatialDesk menu-bar item to enter or leave Cover Flow.
+
 ## Current Limitations
 
 - The overlay currently uses the main display.
